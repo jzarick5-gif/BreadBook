@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>BreadBook Admin</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+    background:#f7f4ef;
+}
+
+input,
+textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    box-sizing:border-box;
+}
+
+textarea{
+    min-height:120px;
+}
+
+button{
+    background:#7a4f28;
+    color:white;
+    border:none;
+    padding:12px;
+    cursor:pointer;
+    border-radius:6px;
+}
+
+button:hover{
+    background:#5f3d1f;
+}
+
+.output{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    margin-top:20px;
+    white-space:pre-wrap;
+    overflow:auto;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🍞 BreadBook Admin</h1>
+
+<p>Fill in a recipe and click Generate.</p>
+
+<label>Category</label>
+<input id="category">
+
+<label>Recipe Name</label>
+<input id="name">
+
+<label>Yield</label>
+<input id="yield">
+
+<label>Proofing Time (hours)</label>
+<input id="proofing">
+
+<label>Flour (grams)</label>
+<input id="flour">
+
+<label>Water (grams/ml)</label>
+<input id="water">
+
+<label>Ingredients</label>
+<textarea id="ingredients"></textarea>
+
+<label>Notes / Instructions</label>
+<textarea id="notes"></textarea>
+
+<label>Photo Filename</label>
+<input id="photo" placeholder="ciabatta.jpeg">
+
+<button onclick="generateRecipe()">
+Generate Recipe JSON
+</button>
+
+<h2>Recipe JSON</h2>
+
+<div id="output" class="output"></div>
+
+<script>
+
+function generateRecipe(){
+
+    const recipe = {
+
+        category:
+            document.getElementById('category').value,
+
+        name:
+            document.getElementById('name').value,
+
+        yield:
+            document.getElementById('yield').value,
+
+        proofing_time_hours:
+            Number(
+                document.getElementById('proofing').value
+            ),
+
+        flour_g:
+            Number(
+                document.getElementById('flour').value
+            ),
+
+        water_g:
+            Number(
+                document.getElementById('water').value
+            ),
+
+        ingredients:
+            document
+                .getElementById('ingredients')
+                .value,
+
+        notes:
+            document
+                .getElementById('notes')
+                .value,
+
+        photo:
+            document
+                .getElementById('photo')
+                .value
+    };
+
+    document
+        .getElementById('output')
+        .textContent =
+        JSON.stringify(
+            recipe,
+            null,
+            2
+        );
+}
+
+</script>
+
+</body>
+</html>
