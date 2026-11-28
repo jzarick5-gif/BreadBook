@@ -21,4 +21,15 @@
     "notes": "Yields 2 baguettes.\n\nPart 1:\nMix all ingredients until combined. Cover and let rise for 8-10 hours.\n\nPart 2:\nSprinkle flour on the bench. Scrape dough onto the bench without deflating it. Cut into two pieces. Gently stretch each piece into a baguette shape and place on parchment paper.\n\nBake at 250°C (485°F) for 20-25 minutes in a preheated oven, depending on desired color.\n\nAdd steam for the first 10 minutes. Ice cubes in the bottom of the oven can be used to generate additional steam.",
     "photo": "overnight baguette.jpeg"
   }
+  {
+  "category": "Flat Breads",
+  "name": "Pita Bread",
+  "yield": "6 Pitas",
+  "proofing_time_hours": 2,
+  "flour_g": 375,
+  "water_g": 260,
+  "ingredients": "olive oil: 30g\nsalt: 13g\nsugar: 1tsp\nyeast: 2tsp",
+  "notes": "Combine all ingredients in bowl.\nThen knead until relatively smooth, let rise for 1-1.5 hours.\nPortion into 6 pitas, roll into balls. Let rise again either in fridge for 3 hours or counter for 0.5-1 hours.\nThen roll out into pitas. \nBake on high heat (500 or higher), ideally with baking steel or stone",
+  "photo": "pita.jpeg"
+}
 ]
