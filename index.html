@@ -298,12 +298,12 @@ function render(recipes){
                 </p>
 
                 ${
-                    recipe.photo
-                    ? `<img
-                        class="recipe-photo"
-                        src="${recipe.photo}"
-                      >`
-                    : ''
+                    <img
+    class="recipe-photo"
+    src="${recipe.photo}"
+    alt="${recipe.name}"
+    style="border:3px solid red;"
+>
                 }
 
             `;
