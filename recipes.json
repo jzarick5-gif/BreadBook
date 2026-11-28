@@ -36,10 +36,10 @@
   "category": "Flat Breads",
   "name": "Quick Yogurt Flatbread",
   "yield": "4 flat breads",
-  "proofing_time_hours": 0.25,
+  "proofing_time_hours": null,
   "flour_g": 110,
   "water_g": 0,
-  "ingredients": "1 cup Flour\n1 cup Fage 2% or 0% greek yogurt\n1 tablespoon olive oil\n2 tsp baking powder\n0.5 tsp salt\n",
+  "ingredients": "1 cup AP Flour\n1 cup Fage 2% or 0% greek yogurt\n1 tablespoon olive oil\n2 tsp baking powder\n0.5 tsp salt\n",
   "notes": "This is using AP flour, not bread flour. \n\nCombine all ingredients in bowl, Knead until it forms a cohesive ball. \n\nLet sit for 10-15 minutes. \n\nDivide into 4\n\nRoll out into flatbread shape desired, around 1/4 inch or less.\n\nCook in pan on medium heat, small amount of oil in the pan.\n\n",
   "photo": "yogurtflatbread.jpeg"
 }
