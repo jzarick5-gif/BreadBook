@@ -2,11 +2,23 @@
   {
     "category": "Rustic Breads",
     "name": "Easy Ciabatta",
-    "proofing_time_hours": 12,
-    "flour_g": 500,
-    "water_g": 400,
-    "ingredients": "500g bread flour\n400g water\n10g salt\n2g yeast",
-    "notes": "Freezes well. Great sandwich bread.",
+    "yield": "2 loaves or multiple sandwich buns",
+    "proofing_time_hours": 3,
+    "flour_g": 550,
+    "water_g": 440,
+    "ingredients": "550g bread flour\n440ml water\n4g (1 tsp) yeast\n8g salt",
+    "notes": "Combine all ingredients.\n\nProof for 45 minutes, then perform a set of stretch and folds.\n\nRepeat this 45-minute rise and folding cycle 4 times total. After the first 1-2 cycles, switch from stretch and folds to lift and folds as the dough becomes more developed.\n\nAfter the 4th rise, turn the dough onto a well-floured surface and flour all sides.\n\nCut into desired portions (2 loaves or multiple sandwich buns).\n\nBake at 410-450°F depending on desired browning. Use a steam bath during baking.\n\nBake for approximately 20 minutes.",
     "photo": "ciabatta.jpeg"
+  },
+  {
+    "category": "Baguettes",
+    "name": "Overnight Baguette",
+    "yield": "2 baguettes",
+    "proofing_time_hours": 9,
+    "flour_g": 475,
+    "water_g": 365,
+    "ingredients": "475g flour\n365g water\n1g yeast\n8g salt",
+    "notes": "Yields 2 baguettes.\n\nPart 1:\nMix all ingredients until combined. Cover and let rise for 8-10 hours.\n\nPart 2:\nSprinkle flour on the bench. Scrape dough onto the bench without deflating it. Cut into two pieces. Gently stretch each piece into a baguette shape and place on parchment paper.\n\nBake at 250°C (485°F) for 20-25 minutes in a preheated oven, depending on desired color.\n\nAdd steam for the first 10 minutes. Ice cubes in the bottom of the oven can be used to generate additional steam.",
+    "photo": "overnight baguette.jpeg"
   }
 ]
