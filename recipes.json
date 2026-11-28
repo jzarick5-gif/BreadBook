@@ -22,14 +22,14 @@
     "photo": "overnight baguette.jpeg"
   },
   {
-  "category": "Flat Breads",
-  "name": "Pita Bread",
-  "yield": "6 Pitas",
-  "proofing_time_hours": 2,
-  "flour_g": 375,
-  "water_g": 260,
-  "ingredients": "olive oil: 30g\nsalt: 13g\nsugar: 1tsp\nyeast: 2tsp",
-  "notes": "Combine all ingredients in bowl.\nThen knead until relatively smooth, let rise for 1-1.5 hours.\nPortion into 6 pitas, roll into balls. Let rise again either in fridge for 3 hours or counter for 0.5-1 hours.\nThen roll out into pitas. \nBake on high heat (500 or higher), ideally with baking steel or stone",
-  "photo": "pita.jpeg"
-}
+    "category": "Flat Breads",
+    "name": "Pita Bread",
+    "yield": "6 Pitas",
+    "proofing_time_hours": 2,
+    "flour_g": 375,
+    "water_g": 260,
+    "ingredients": "375g flour\n260g water\n30g olive oil\n13g salt\n1 tsp sugar\n2 tsp yeast",
+    "notes": "Combine all ingredients in bowl.\nThen knead until relatively smooth and let rise for 1-1.5 hours.\nPortion into 6 pitas and roll into balls. Let rise again either in the fridge for 3 hours or on the counter for 0.5-1 hours.\nThen roll out into pitas.\nBake on high heat (500°F or higher), ideally on a baking steel or baking stone.",
+    "photo": "pita.jpeg"
+  }
 ]
