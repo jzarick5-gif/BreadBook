@@ -11,9 +11,9 @@
 body{
     font-family:Arial,sans-serif;
     background:#f7f4ef;
-    max-width:1000px;
+    max-width:800px;
     margin:auto;
-    padding:20px;
+    padding:15px;
 }
 
 h1{
@@ -21,15 +21,21 @@ h1{
 }
 
 .controls{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
     margin-bottom:20px;
 }
 
 input,
 select{
-    width:100%;
-    padding:10px;
+   width:100%;
+    padding:12px;
     margin-top:10px;
     box-sizing:border-box;
+    font-size:16px;
+    border-radius:8px;
+    border:1px solid #ccc;
 }
 
 .category{
@@ -45,24 +51,85 @@ select{
     padding:12px;
     border-radius:8px;
     margin-top:10px;
+    overflow-wrap:break-word;
 }
 
 .recipe img{
     width:100%;
-    max-height:350px;
-    object-fit:contain;
+    max-height:250px;
+    object-fit:cover;
     border-radius:8px;
     margin-top:10px;
 }
 
-.ingredients{
-    white-space:pre-wrap;
-}
 
 .stat{
     margin:5px 0;
 }
+    
+.dashboard{
+    background:white;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+    box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
 
+@media (max-width: 768px) {
+
+    body{
+        padding:10px;
+    }
+
+    h1{
+        font-size:1.8rem;
+    }
+
+    .category{
+        padding:12px;
+    }
+
+    .recipe{
+        padding:10px;
+    }
+
+    .recipe img{
+        max-height:250px;
+    }
+
+    .ingredients{
+        font-size:0.95rem;
+    }
+
+}
+h2{
+    margin-top:0;
+    color:#7a4f28;
+}
+
+h3{
+    margin-top:0;
+}
+.ingredients{
+    white-space:pre-wrap;
+    background:white;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+    line-height:1.5;
+}
+    .recipe h3{
+    color:#7a4f28;
+    margin-bottom:8px;
+}
+
+.recipe p{
+    line-height:1.5;
+}
+
+strong{
+    color:#5f3d1f;
+}
 </style>
 </head>
 
@@ -70,10 +137,10 @@ select{
 
 <h1>🍞 BreadBook</h1>
 
-<p>
-Total Recipes:
-<span id="recipeCount">0</span>
-</p>
+<div class="dashboard">
+    🍞 <strong>Total Recipes:</strong>
+    <span id="recipeCount">0</span>
+</div>
 
 <div class="controls">
 
@@ -229,6 +296,9 @@ function render(recipeList){
     <strong>Yield:</strong>
     ${recipe.yield}
 </div>
+
+<div class="ingredients">
+    <strong>Ingredients</strong>
 
                     <br><br>
 
