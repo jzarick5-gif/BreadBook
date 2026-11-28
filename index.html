@@ -215,4 +215,66 @@ function render(recipeList){
 
                 <h3>${recipe.name}</h3>
 
-                <div class=
+                <div class="stat">
+                    <strong>Proofing Time:</strong>
+                    ${recipe.proofing_time_hours} hours
+                </div>
+
+                <div class="stat">
+                    <strong>Hydration:</strong>
+                    ${hydration(recipe)}%
+                </div>
+
+                <div class="ingredients">
+                    <strong>Ingredients</strong>
+
+                    <br><br>
+
+                    ${recipe.ingredients}
+                </div>
+
+                <p>
+                    <strong>Notes</strong>
+
+                    <br>
+
+                    ${recipe.notes}
+                </p>
+
+                <img
+                    src="${recipe.photo}"
+                    alt="${recipe.name}"
+                >
+
+            </div>
+            `;
+        });
+
+        section.innerHTML = html;
+
+        content.appendChild(
+            section
+        );
+    }
+}
+
+document
+    .getElementById("search")
+    .addEventListener(
+        "input",
+        updateDisplay
+    );
+
+document
+    .getElementById("sort")
+    .addEventListener(
+        "change",
+        updateDisplay
+    );
+
+loadRecipes();
+
+</script>
+
+</body>
+</html>
