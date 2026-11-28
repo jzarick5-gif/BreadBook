@@ -363,10 +363,8 @@ function render(recipeList){
             ${recipe.yield}
         </div>
 
-        <div class="ingredients">
-            <strong>Ingredients</strong><br>
-            ${recipe.ingredients}
-        </div>
+        <div class="ingredients"><strong>Ingredients</strong>
+        <br>${recipe.ingredients.trim()}</div>
 
         <p>
             <strong>Notes</strong><br>
