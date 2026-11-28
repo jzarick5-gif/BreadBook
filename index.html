@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>BreadBook</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f7f4ef;
+    margin:20px;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+h1{
+    color:#7a4f28;
+}
+
+.dashboard{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+input,
+select{
+    padding:10px;
+    font-size:16px;
+}
+
+.search{
+    flex:1;
+}
+
+.category{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+
+.recipe{
+    background:#f0f0f0;
+    padding:12px;
+    border-radius:8px;
+    margin-top:12px;
+}
+
+.recipe-photo{
+    width:100%;
+    max-height:350px;
+    object-fit:contain;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.ingredients{
+    white-space:pre-wrap;
+}
+
+.stats{
+    margin-top:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🍞 BreadBook</h1>
+
+<div class="dashboard">
+
+    <strong>Total Recipes:</strong>
+    <span id="recipeCount">0</span>
+
+</div>
+
+<div class="controls">
+
+    <input
+        id="searchBox"
+        class="search"
+        placeholder="Search recipes..."
+    >
+
+    <select id="sortSelect">
+
+        <option value="category">
+            Sort by Category
+        </option>
+
+        <option value="proofLow">
+            Shortest Proof First
+        </option>
+
+        <option value="proofHigh">
+            Longest Proof First
+        </option>
+
+    </select>
+
+</div>
+
+<div id="content"></div>
+
+<script>
+
+let allRecipes = [];
+
+function hydration(recipe){
+
+    if(!recipe.flour_g || !recipe.water_g)
+        return "N/A";
+
+    return (
+        recipe.water_g /
+        recipe.flour_g *
+        100
+    ).toFixed(1);
+}
+
+async function loadRecipes(){
+
+    const response =
+        await fetch("recipes.json");
+
+    allRecipes =
+        await response.json();
+
+    updateDisplay();
+}
+
+function updateDisplay(){
+
+    const search =
+        document
+            .getElementById('searchBox')
+            .value
+            .toLowerCase();
+
+    const sort =
+        document
+            .getElementById('sortSelect')
+            .value;
+
+    let recipes =
+        [...allRecipes];
+
+    recipes =
+        recipes.filter(recipe =>
+
+            recipe.name
+                .toLowerCase()
+                .includes(search)
+
+            ||
+
+            recipe.category
+                .toLowerCase()
+                .includes(search)
+
+        );
+
+    if(sort === 'proofLow'){
+
+        recipes.sort(
+            (a,b) =>
+            a.proofing_time_hours -
+            b.proofing_time_hours
+        );
+    }
+
+    if(sort === 'proofHigh'){
+
+        recipes.sort(
+            (a,b) =>
+            b.proofing_time_hours -
+            a.proofing_time_hours
+        );
+    }
+
+    render(recipes);
+}
+
+function render(recipes){
+
+    document.getElementById(
+        'recipeCount'
+    ).textContent = recipes.length;
+
+    const content =
+        document.getElementById(
+            'content'
+        );
+
+    content.innerHTML = '';
+
+    const grouped = {};
+
+    recipes.forEach(recipe => {
+
+        if(!grouped[recipe.category]){
+
+            grouped[recipe.category] = [];
+        }
+
+        grouped[recipe.category].push(recipe);
+
+    });
+
+    Object.keys(grouped)
+        .sort()
+        .forEach(category => {
+
+        const categoryDiv =
+            document.createElement('div');
+
+        categoryDiv.className =
+            'category';
+
+        categoryDiv.innerHTML =
+            `<h2>${category}</h2>`;
+
+        grouped[category]
+            .forEach(recipe => {
+
+            const card =
+                document.createElement('div');
+
+            card.className =
+                'recipe';
+
+            card.innerHTML = `
+
+                <h3>${recipe.name}</h3>
+
+                <div class="stats">
+
+                    <strong>
+                    Proofing Time:
+                    </strong>
+
+                    ${recipe.proofing_time_hours}
+                    hours
+
+                </div>
+
+                <div class="stats">
+
+                    <strong>
+                    Hydration:
+                    </strong>
+
+                    ${hydration(recipe)}%
+
+                </div>
+
+                <div class="ingredients">
+
+                    <strong>
+                    Ingredients
+                    </strong>
+
+                    <br><br>
+
+                    ${recipe.ingredients}
+
+                </div>
+
+                <p>
+
+                    <strong>
+                    Notes
+                    </strong>
+
+                    <br>
+
+                    ${recipe.notes}
+
+                </p>
+
+                ${
+                    recipe.photo
+                    ? `<img
+                        class="recipe-photo"
+                        src="${recipe.photo}"
+                      >`
+                    : ''
+                }
+
+            `;
+
+            categoryDiv.appendChild(
+                card
+            );
+
+        });
+
+        content.appendChild(
+            categoryDiv
+        );
+
+    });
+}
+
+document
+    .getElementById(
+        'searchBox'
+    )
+    .addEventListener(
+        'input',
+        updateDisplay
+    );
+
+document
+    .getElementById(
+        'sortSelect'
+    )
+    .addEventListener(
+        'change',
+        updateDisplay
+    );
+
+loadRecipes();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+[
+  {
+    "category": "Rustic Breads",
+    "name": "Easy Ciabatta",
+    "proofing_time_hours": 12,
+    "flour_g": 500,
+    "water_g": 400,
+    "ingredients": "500g bread flour\n400g water\n10g salt\n2g yeast",
+    "notes": "Freezes well. Great sandwich bread.",
+    "photo": "photos/ciabatta.jpg"
+  },
+
+  {
+    "category": "Holiday Breads",
+    "name": "Focaccia",
+    "proofing_time_hours": 18,
+    "flour_g": 500,
+    "water_g": 425,
+    "ingredients": "500g bread flour\n425g water\n10g salt\n2g yeast",
+    "notes": "Excellent with rosemary.",
+    "photo": "photos/focaccia.jpg"
+  }
+]
