@@ -1,40 +1,67 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>BreadBook Test</title>
-</head>
-<body>
-
-<h1>BreadBook</h1>
-
-<div id="content"></div>
-
-<script>
-
 async function loadRecipes() {
 
     const response = await fetch("recipes.json");
     const recipes = await response.json();
 
-    let html = "";
+    const categories = {};
 
     recipes.forEach(recipe => {
 
-        html += `
-            <h2>${recipe.name}</h2>
-            <p>${recipe.notes}</p>
-            <img src="${recipe.photo}" width="300">
-            <hr>
-        `;
+        if (!categories[recipe.category]) {
+            categories[recipe.category] = [];
+        }
 
+        categories[recipe.category].push(recipe);
+    });
+
+    let html = "";
+
+    Object.keys(categories).forEach(category => {
+
+        html += `<h1>${category}</h1>`;
+
+        categories[category].forEach(recipe => {
+
+            const hydration =
+                ((recipe.water_g / recipe.flour_g) * 100).toFixed(1);
+
+            html += `
+
+                <div style="
+                    background:#f5f5f5;
+                    padding:15px;
+                    margin-bottom:15px;
+                    border-radius:10px;
+                ">
+
+                    <h2>${recipe.name}</h2>
+
+                    <p>
+                        <strong>Proofing Time:</strong>
+                        ${recipe.proofing_time_hours} hours
+                    </p>
+
+                    <p>
+                        <strong>Hydration:</strong>
+                        ${hydration}%
+                    </p>
+
+                    <pre>${recipe.ingredients}</pre>
+
+                    <p>${recipe.notes}</p>
+
+                    <img
+                        src="${recipe.photo}"
+                        width="400"
+                    >
+
+                </div>
+
+            `;
+        });
     });
 
     document.getElementById("content").innerHTML = html;
 }
 
 loadRecipes();
-
-</script>
-
-</body>
-</html>
