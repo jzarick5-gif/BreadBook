@@ -1,99 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>BreadBook</title>
-
-<style>
-
-body{
-    font-family:Arial,sans-serif;
-    background:#f7f4ef;
-    margin:20px;
-    max-width:1200px;
-    margin:auto;
-    padding:20px;
-}
-
-h1{
-    color:#7a4f28;
-}
-
-.dashboard{
-    background:white;
-    padding:15px;
-    border-radius:10px;
-    margin-bottom:20px;
-}
-
-.controls{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-bottom:20px;
-}
-
-input,
-select{
-    padding:10px;
-    font-size:16px;
-}
-
-.search{
-    flex:1;
-}
-
-.category{
-    background:white;
-    padding:15px;
-    border-radius:10px;
-    margin-bottom:20px;
-    box-shadow:0 2px 6px rgba(0,0,0,.1);
-}
-
-.recipe{
-    background:#f0f0f0;
-    padding:12px;
-    border-radius:8px;
-    margin-top:12px;
-}
-
-.recipe-photo{
-    width:100%;
-    max-height:350px;
-    object-fit:contain;
-    border-radius:8px;
-    margin-top:10px;
-}
-
-.ingredients{
-    white-space:pre-wrap;
-}
-
-.stats{
-    margin-top:10px;
-}
-
-</style>
-
+    <title>BreadBook Test</title>
 </head>
-
 <body>
 
-<h1>🍞 BreadBook</h1>
+<h1>BreadBook</h1>
 
-<div class="dashboard">
+<div id="content"></div>
 
-    <strong>Total Recipes:</strong>
-    <span id="recipeCount">0</span>
+<script>
 
-</div>
+async function loadRecipes() {
 
-<div class="controls">
+    const response = await fetch("recipes.json");
+    const recipes = await response.json();
 
-    <input
-        id="
+    let html = "";
+
+    recipes.forEach(recipe => {
+
+        html += `
+            <h2>${recipe.name}</h2>
+            <p>${recipe.notes}</p>
+            <img src="${recipe.photo}" width="300">
+            <hr>
+        `;
+
+    });
+
+    document.getElementById("content").innerHTML = html;
+}
+
+loadRecipes();
+
+</script>
+
+</body>
+</html>
