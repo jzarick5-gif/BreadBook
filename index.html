@@ -231,8 +231,7 @@ strong{
 </div>
 
 <div id="content"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabasejs@2></script>
    
 <script>
 
@@ -244,9 +243,14 @@ async function loadRecipes(){
     const response =
         await fetch("recipes.json");
 
+        
+    console.log("Response:", response);
+        
     recipes =
         await response.json();
 
+    console.log("Recipes:", recipes);
+        
     updateDisplay();
 }
 
