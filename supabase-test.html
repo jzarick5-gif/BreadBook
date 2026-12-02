@@ -9,41 +9,10 @@
 
 <div id="results">Starting...</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 
-const supabase = window.supabase.createClient(
-    "https://mwaugirhipufmkcpeemi.supabase.co",
-    "YOUR_FULL_PUBLISHABLE_KEY"
-);
-
-async function loadRecipes(){
-
-    document.getElementById("results").innerText =
-        "Connecting...";
-
-    const { data, error } =
-        await supabase
-            .from("recipes")
-            .select("*");
-
-    if(error){
-
-        document.getElementById("results").innerText =
-            "ERROR: " + error.message;
-
-        return;
-    }
-
-    document.getElementById("results").innerHTML =
-        data.map(recipe =>
-            `<p>${recipe.name}</p>`
-        ).join("");
-}
-
-
-loadRecipes();
+document.getElementById("results").innerText =
+    "Script running";
 
 </script>
 
