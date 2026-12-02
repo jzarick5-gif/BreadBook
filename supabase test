@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supabase Test</title>
+</head>
+<body>
+
+<h1>Supabase Test</h1>
+
+<div id="results">Loading...</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabase = window.supabase.createClient(
+    "https://mwaugirhipufmkcpeemi.supabase.co",
+    "YOUR_FULL_PUBLISHABLE_KEY"
+);
+
+async function loadRecipes(){
+
+    const { data, error } =
+        await supabase
+            .from("recipes")
+            .select("*");
+
+    if(error){
+        document.getElementById("results").innerText =
+            error.message;
+        return;
+    }
+
+    document.getElementById("results").innerHTML =
+        data.map(recipe =>
+            `<p>${recipe.name}</p>`
+        ).join("");
+}
+
+loadRecipes();
+
+</script>
+
+</body>
+</html>
