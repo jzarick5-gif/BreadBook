@@ -7,7 +7,7 @@
 
 <h1>Supabase Test</h1>
 
-<div id="results">Loading...</div>
+<div id="results">Starting...</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -20,14 +20,19 @@ const supabase = window.supabase.createClient(
 
 async function loadRecipes(){
 
+    document.getElementById("results").innerText =
+        "Connecting...";
+
     const { data, error } =
         await supabase
             .from("recipes")
             .select("*");
 
     if(error){
+
         document.getElementById("results").innerText =
-            error.message;
+            "ERROR: " + error.message;
+
         return;
     }
 
@@ -36,6 +41,7 @@ async function loadRecipes(){
             `<p>${recipe.name}</p>`
         ).join("");
 }
+
 
 loadRecipes();
 
