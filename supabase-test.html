@@ -12,27 +12,34 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+const supabase = window.supabase.createClient(
+    "https://mwaugirhipufmkcpeemi.supabase.co",
+    "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
+);
 
 document.getElementById("results").innerText =
-    "Creating client...";
+    "Reading recipes...";
 
-try {
+async function testConnection(){
 
-    const supabase = window.supabase.createClient(
-        "https://mwaugirhipufmkcpeemi.supabase.co",
-        "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
-    );
+    const { data, error } =
+        await supabase
+            .from("recipes")
+            .select("*");
 
-    document.getElementById("results").innerText =
-        "Client created successfully";
+    if(error){
 
+        doc*ment.getElementById("results").inn*rText =
+            "ERROR: " + er*or.message;
+
+        return;
+    }*
+    document.getElementById("resu*ts").innerHTML =
+        "<pre>" +*        JSON.stringify(data, null,*2) +
+        "</pre>";
 }
-catch(error){
 
-    document.getElementById("results").innerText =
-        "ERROR: " + error.message;
-}
-
+testConnection();
 </script>
 
 </body>
