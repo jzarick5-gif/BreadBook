@@ -12,6 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 const supabase = window.supabase.createClient(
     "https://mwaugirhipufmkcpeemi.supabase.co",
     "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
@@ -29,17 +30,20 @@ async function testConnection(){
 
     if(error){
 
-        doc*ment.getElementById("results").inn*rText =
-            "ERROR: " + er*or.message;
+        document.getElementById("results").innerText =
+            "ERROR: " + error.message;
 
         return;
-    }*
-    document.getElementById("resu*ts").innerHTML =
-        "<pre>" +*        JSON.stringify(data, null,*2) +
+    }
+
+    document.getElementById("results").innerHTML =
+        "<pre>" +
+        JSON.stringify(data, null, 2) +
         "</pre>";
 }
 
 testConnection();
+
 </script>
 
 </body>
