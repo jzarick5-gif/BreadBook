@@ -1,22 +1,25 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Supabase Test</title>
-</head>
-<body>
-
-<h1>Supabase Test</h1>
-
-<div id="results">Starting...</div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
 document.getElementById("results").innerText =
-    typeof window.supabase;
+    "Creating client...";
+
+try {
+
+    const supabase = window.supabase.createClient(
+        "https://mwaugirhipufmkcpeemi.supabase.co",
+        "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
+    );
+
+    document.getElementById("results").innerText =
+        "Client created successfully";
+
+}
+catch(error){
+
+    document.getElementById("results").innerText =
+        "ERROR: " + error.message;
+}
 
 </script>
-
-</body>
-</html>
