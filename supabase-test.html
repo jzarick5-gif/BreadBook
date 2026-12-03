@@ -14,7 +14,27 @@
 <script>
 
 document.getElementById("results").innerText =
-    typeof window.supabase;
+    "Step 1";
+
+try {
+
+    document.getElementById("results").innerText =
+        "Step 2";
+
+    const supabase = window.supabase.createClient(
+        "https://mwaugirhipufmkcpeemi.supabase.co",
+        "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
+    );
+
+    document.getElementById("results").innerText =
+        "Step 3";
+
+}
+catch(error){
+
+    document.getElementById("results").innerText =
+        error.message;
+}
 
 </script>
 
