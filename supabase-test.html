@@ -13,6 +13,11 @@
 
 <script>
 
+window.onerror = function(message){
+    document.getElementById("results").innerText =
+        "ERROR: " + message;
+};
+
 document.getElementById("results").innerText =
     "Step 1";
 
