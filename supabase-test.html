@@ -13,30 +13,42 @@
 
 <script>
 
+const supabase = window.supabase.createClient(
+    "https://mwaugirhipufmkcpeemi.supabase.co",
+    "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
+);
+
 document.getElementById("results").innerText =
     "Step 1";
 
-try {
+async function testConnection(){
 
     document.getElementById("results").innerText =
         "Step 2";
 
-    const supabase = window.supabase.createClient(
-        "https://mwaugirhipufmkcpeemi.supabase.co",
-        "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
-    );
+    const { data, error } =
+        await supabase
+            .from("recipes")
+            .select("*");
 
-    document.getElementById("results").innerText =
-        "Step 3";
+    if(error){
 
+        document.getElementById("results").innerText =
+            "ERROR: " + error.message;
+
+        return;
+    }
+
+    document.getElementById("results").innerHTML =
+        "<pre>" +
+        JSON.stringify(data, null, 2) +
+        "</pre>";
 }
-catch(error){
 
-    document.getElementById("results").innerText =
-        error.message;
-}
+testConnection();
 
 </script>
+
 
 </body>
 </html>
