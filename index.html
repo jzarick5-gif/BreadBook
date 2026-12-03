@@ -236,23 +236,13 @@ strong{
 
 <script>
 let recipes = [];
+
+    alert("supabase = " + typeof window.supabase);
    const supabase = window.supabase.createClient(
     "https://mwaugirhipufmkcpeemi.supabase.co",
     "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
 );
 
-async function testSupabase(){
-
-    const { data, error } =
-        await supabase
-            .from("recipes")
-            .select("*");
-
-    console.log(data);
-    console.log(error);
-}
-
-testSupabase();
 
 async function loadRecipes(){
 
