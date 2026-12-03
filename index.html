@@ -238,7 +238,7 @@ strong{
 let recipes = [];
    const supabase = window.supabase.createClient(
     "https://mwaugirhipufmkcpeemi.supabase.co",
-    ""sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i""
+    "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
 );
 
 async function testSupabase(){
@@ -256,17 +256,25 @@ testSupabase();
 
 async function loadRecipes(){
 
-    const response =
-        await fetch("recipes.json");
+    const { data, error } =
+        await supabase
+            .from("recipes")
+            .select("*");
 
-        
-    console.log("Response:", response);
-        
-    recipes =
-        await response.json();
+    if(error){
 
-    console.log("Recipes:", recipes);
-        
+        console.error(error);
+
+        document.getElementById(
+            "recipeCount"
+        ).textContent =
+            "ERROR";
+
+        return;
+    }
+
+    recipes = data || [];
+
     updateDisplay();
 }
 
