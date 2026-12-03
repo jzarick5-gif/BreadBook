@@ -13,22 +13,10 @@
 
 <script>
 
-window.onerror = function(msg, url, line) {
-
-    document.getElementById("results").innerText =
-        "ERROR ON LINE " + line + ": " + msg;
-};
+alert("JavaScript is running");
 
 document.getElementById("results").innerText =
     "Step 1";
-
-const supabase = window.supabase.createClient(
-    "https://mwaugirhipufmkcpeemi.supabase.co",
-    "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
-);
-
-document.getElementById("results").innerText =
-    "Step 2";
 
 </script>
 
