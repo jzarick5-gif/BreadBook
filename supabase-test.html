@@ -13,16 +13,36 @@
 
 <script>
 
-document.getElementById("results").innerText =
-    "Step 1";
+async function testConnection(){
 
-const supabase = window.supabase.createClient(
-    "https://mwaugirhipufmkcpeemi.supabase.co",
-    "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
-);
+    document.getElementById("results").innerText =
+        "Connecting...";
 
-document.getElementById("results").innerText =
-    "Step 3";
+    const supabase = window.supabase.createClient(
+        "https://mwaugirhipufmkcpeemi.supabase.co",
+        "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
+    );
+
+    const { data, error } =
+        await supabase
+            .from("recipes")
+            .select("*");
+
+    if(error){
+
+        document.getElementById("results").innerText =
+            "ERROR: " + error.message;
+
+        return;
+    }
+
+    document.getElementById("results").innerHTML =
+        "<pre>" +
+        JSON.stringify(data, null, 2) +
+        "</pre>";
+}
+
+testConnection();
 
 </script>
 
