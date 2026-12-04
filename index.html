@@ -314,18 +314,18 @@ function render(recipeList) {
 
             const recipeContent = document.createElement("div");
             recipeContent.className = "recipe-content";
-            appendTextElement(recipeContent, "div", `Proofing Time: ${recipe.proofing_time_hours ?? "N/A"} hours`, "stat");
-            recipeContent.className = "recipe-content";
-appendTextElement(recipeContent, "div", `Proofing Time: ${recipe.proofing_time_hours ?? "N/A"} hours`, "stat");
-appendTextElement(recipeContent, "div", `Flour: ${recipe.flour_g ?? "N/A"} g`, "stat");
-appendTextElement(recipeContent, "div", `Water: ${recipe.water_g ?? "N/A"} g`, "stat");
-const hydrationLine = document.createElement("div");
-        
+
+            const hydrationValue = hydration(recipe);
+            const hydrationLine = document.createElement("div");
             hydrationLine.className = "stat";
             const hydrationLabel = document.createElement("strong");
             hydrationLabel.textContent = "Hydration: ";
-            hydrationLine.append(hydrationLabel, document.createTextNode(`${hydration(recipe)}${hydration(recipe) === "N/A" ? "" : "%"}`));
+            hydrationLine.append(hydrationLabel, document.createTextNode(`${hydrationValue}${hydrationValue === "N/A" ? "" : "%"}`));
             recipeContent.appendChild(hydrationLine);
+
+            appendTextElement(recipeContent, "div", `Proofing Time: ${recipe.proofing_time_hours ?? "N/A"} hours`, "stat");
+            appendTextElement(recipeContent, "div", `Flour: ${recipe.flour_g ?? "N/A"} g`, "stat");
+            appendTextElement(recipeContent, "div", `Water: ${recipe.water_g ?? "N/A"} g`, "stat");
             appendTextElement(recipeContent, "div", `Yield: ${recipe.yield || "N/A"}`, "stat");
 
             const ingredients = document.createElement("div");
