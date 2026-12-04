@@ -320,7 +320,7 @@ appendTextElement(recipeContent, "div", `Proofing Time: ${recipe.proofing_time_h
 appendTextElement(recipeContent, "div", `Flour: ${recipe.flour_g ?? "N/A"} g`, "stat");
 appendTextElement(recipeContent, "div", `Water: ${recipe.water_g ?? "N/A"} g`, "stat");
 const hydrationLine = document.createElement("div");
-            const hydrationLine = document.createElement("div");
+        
             hydrationLine.className = "stat";
             const hydrationLabel = document.createElement("strong");
             hydrationLabel.textContent = "Hydration: ";
