@@ -68,8 +68,9 @@ h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
 
 <section id="submissionPanel" class="form-panel" hidden aria-labelledby="submissionHeading">
     <h2 id="submissionHeading">Submit a recipe</h2>
-    <p>Submissions are private to you until reviewed. New recipes are submitted as pending.</p>
+    <p>Submissions are private to you until reviewed. Your display name will appear with the recipe if it is approved.</p>
     <form id="recipeForm">
+        <label>Display name (shown with your recipe)<input type="text" id="displayName" maxlength="80" autocomplete="nickname" required></label>
         <label>Recipe name<input type="text" id="recipeName" maxlength="150" required></label>
         <label>Category<input type="text" id="recipeCategory" maxlength="100" required></label>
         <label>Proofing time (hours)<input type="number" id="proofingTime" min="0" step="0.1" required></label>
@@ -114,7 +115,6 @@ h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
 <script>
 let recipes = [];
 let currentUser = null;
-let isPasswordRecovery = false;
 
 const supabaseClient = window.supabase.createClient(
     "https://mwaugirhipufmkcpeemi.supabase.co",
@@ -129,16 +129,15 @@ function setMessage(element, message, type = "") {
 
 function setAuthUI(user, passwordRecovery = false) {
     currentUser = user;
-    isPasswordRecovery = Boolean(user && passwordRecovery);
     const signedIn = Boolean(user);
     byId("loginForm").hidden = signedIn;
     byId("logoutButton").hidden = !signedIn;
     byId("submissionPanel").hidden = !signedIn;
     byId("mySubmissionsPanel").hidden = !signedIn;
     byId("setPasswordForm").hidden = !signedIn;
-    byId("setPasswordHeading").textContent = isPasswordRecovery ? "Set your password" : "Set or update your password";
+    byId("setPasswordHeading").textContent = passwordRecovery ? "Set your password" : "Set or update your password";
     byId("signedInStatus").textContent = signedIn
-        ? `Signed in as ${user.email || "invited user"}. You can submit a recipe.`
+        ? "Signed in. You can submit a recipe."
         : "You are browsing as a guest. Sign in with an invited account to submit a recipe.";
     if (signedIn) loadMySubmissions();
 }
@@ -359,8 +358,6 @@ byId("setPasswordForm").addEventListener("submit", async event => {
     else {
         byId("newPassword").value = "";
         byId("confirmPassword").value = "";
-        isPasswordRecovery = false;
-        byId("setPasswordHeading").textContent = "Set or update your password";
         setMessage(byId("authMessage"), "Password saved successfully. You can now sign in with it.", "success");
     }
 });
@@ -375,6 +372,12 @@ byId("recipeForm").addEventListener("submit", async event => {
     event.preventDefault();
     if (!currentUser) {
         setMessage(byId("submissionMessage"), "Sign in before submitting a recipe.", "error");
+        return;
+    }
+    const displayName = byId("displayName").value.trim();
+    if (!displayName) {
+        setMessage(byId("submissionMessage"), "Enter the display name you want shown with your recipe.", "error");
+        byId("displayName").focus();
         return;
     }
     const proofingTime = Number(byId("proofingTime").value);
@@ -399,6 +402,7 @@ byId("recipeForm").addEventListener("submit", async event => {
     setMessage(byId("submissionMessage"), "Sending your recipe...");
     const submission = {
         submitted_by: currentUser.id,
+        author: displayName,
         name: byId("recipeName").value.trim(),
         category: byId("recipeCategory").value.trim(),
         proofing_time_hours: proofingTime,
@@ -423,9 +427,7 @@ byId("recipeForm").addEventListener("submit", async event => {
 
 byId("search").addEventListener("input", updateDisplay);
 byId("sort").addEventListener("change", updateDisplay);
-supabaseClient.auth.onAuthStateChange((event, session) => {
-    setAuthUI(session?.user || null, event === "PASSWORD_RECOVERY");
-});
+supabaseClient.auth.onAuthStateChange((event, session) => setAuthUI(session?.user || null, event === "PASSWORD_RECOVERY"));
 
 async function initializeAuth() {
     const { data, error } = await supabaseClient.auth.getSession();
