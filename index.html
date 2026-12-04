@@ -319,14 +319,26 @@ function render(recipeList) {
             const hydrationLine = document.createElement("div");
             hydrationLine.className = "stat";
             const hydrationLabel = document.createElement("strong");
-            hydrationLabel.textContent = "Hydration: ";
-            hydrationLine.append(hydrationLabel, document.createTextNode(`${hydrationValue}${hydrationValue === "N/A" ? "" : "%"}`));
+            hydrationLabel.textContent = "Hydration:";
+            hydrationLine.append(hydrationLabel, document.createTextNode(` ${hydrationValue}${hydrationValue === "N/A" ? "" : "%"}`));
             recipeContent.appendChild(hydrationLine);
 
-            appendTextElement(recipeContent, "div", `Proofing Time: ${recipe.proofing_time_hours ?? "N/A"} hours`, "stat");
+            const proofingLine = document.createElement("div");
+            proofingLine.className = "stat";
+            const proofingLabel = document.createElement("strong");
+            proofingLabel.textContent = "Proofing Time:";
+            proofingLine.append(proofingLabel, document.createTextNode(` ${recipe.proofing_time_hours ?? "N/A"} hours`));
+            recipeContent.appendChild(proofingLine);
+
+            const yieldLine = document.createElement("div");
+            yieldLine.className = "stat";
+            const yieldLabel = document.createElement("strong");
+            yieldLabel.textContent = "Yield:";
+            yieldLine.append(yieldLabel, document.createTextNode(` ${recipe.yield || "N/A"}`));
+            recipeContent.appendChild(yieldLine);
+
             appendTextElement(recipeContent, "div", `Flour: ${recipe.flour_g ?? "N/A"} g`, "stat");
             appendTextElement(recipeContent, "div", `Water: ${recipe.water_g ?? "N/A"} g`, "stat");
-            appendTextElement(recipeContent, "div", `Yield: ${recipe.yield || "N/A"}`, "stat");
 
             const ingredients = document.createElement("div");
             ingredients.className = "ingredients";
@@ -341,9 +353,9 @@ function render(recipeList) {
             notes.append(notesLabel, document.createElement("br"), document.createTextNode(recipe.notes || ""));
             recipeContent.appendChild(notes);
 
-            if (recipe.photo) {
+            if (recipe.photo_url) {
                 try {
-                    const photo = new URL(recipe.photo, window.location.href);
+                    const photo = new URL(recipe.photo_url, window.location.href);
                     if (photo.protocol === "https:" || photo.protocol === "http:") {
                         const image = document.createElement("img");
                         image.src = photo.href;
@@ -386,7 +398,7 @@ async function loadMySubmissions() {
         const item = document.createElement("article");
         item.className = "submission-item";
         appendTextElement(item, "strong", submission.name);
-        appendTextElement(item, "p", `${submission.category} · Status: ${submission.status}`);
+        appendTextElement(item, "p", `${submission.category} • Status: ${submission.status}`);
         list.appendChild(item);
     });
 }
