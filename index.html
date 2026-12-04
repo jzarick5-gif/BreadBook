@@ -247,28 +247,15 @@ async function loadRecipes() {
         .from("recipes")
         .select("*");
 
-
-async function loadRecipes(){
-
-    const { data, error } =
-        await supabase
-            .from("recipes")
-            .select("*");
-
-    if(error){
-
-        console.error(error);
-
-        document.getElementById(
-            "recipeCount"
-        ).textContent =
-            "ERROR";
-
+    if (error) {
+        console.error("Could not load recipes:", error);
+        document.getElementById("recipeCount").textContent = "ERROR";
+        document.getElementById("content").textContent =
+            `Could not load recipes: ${error.message}`;
         return;
     }
 
     recipes = data || [];
-
     updateDisplay();
 }
 
