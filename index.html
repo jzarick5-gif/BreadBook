@@ -174,10 +174,10 @@ function renderContributorCounts() {
     }
     const counts = new Map();
     recipes.forEach(recipe => {
-        const accountId = recipe.submitted_by ?? recipe.created_by ?? recipe.uploaded_by ?? recipe.user_id ?? recipe.author_id;
-        const displayName = recipe.contributor_name ?? recipe.uploader_name ?? recipe.submitted_by_email ?? recipe.uploader_email ?? recipe.author_name;
-        const key = accountId == null ? "unknown" : String(accountId);
-        const label = displayName || (key === "unknown" ? "Unknown contributor" : `Account ${key}`);
+        const author = typeof recipe.author === "string" ? recipe.author.trim() : "";
+        const label = author || "Unknown contributor";
+        // Group by author text (case-insensitive), showing the author's original casing.
+        const key = label.toLocaleLowerCase();
         const existing = counts.get(key) || { label, count: 0 };
         existing.count += 1;
         counts.set(key, existing);
