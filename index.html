@@ -57,8 +57,10 @@ h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
         </div>
     </form>
     <form id="setPasswordForm" hidden>
-        <label>Set or update your password<input type="password" id="newPassword" autocomplete="new-password" minlength="8" required></label>
-        <div class="auth-actions"><button type="submit">Save password</button></div>
+        <h3 id="setPasswordHeading">Set or update your password</h3>
+        <label>New password<input type="password" id="newPassword" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm new password<input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required></label>
+        <div class="auth-actions"><button type="submit" id="savePasswordButton">Save password</button></div>
     </form>
     <button type="button" class="secondary" id="logoutButton" hidden>Sign out</button>
     <p id="authMessage" class="message" role="status" aria-live="polite"></p>
@@ -112,6 +114,7 @@ h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
 <script>
 let recipes = [];
 let currentUser = null;
+let isPasswordRecovery = false;
 
 const supabaseClient = window.supabase.createClient(
     "https://mwaugirhipufmkcpeemi.supabase.co",
@@ -124,16 +127,18 @@ function setMessage(element, message, type = "") {
     element.className = `message ${type}`.trim();
 }
 
-function setAuthUI(user) {
+function setAuthUI(user, passwordRecovery = false) {
     currentUser = user;
+    isPasswordRecovery = Boolean(user && passwordRecovery);
     const signedIn = Boolean(user);
     byId("loginForm").hidden = signedIn;
     byId("logoutButton").hidden = !signedIn;
     byId("submissionPanel").hidden = !signedIn;
     byId("mySubmissionsPanel").hidden = !signedIn;
     byId("setPasswordForm").hidden = !signedIn;
+    byId("setPasswordHeading").textContent = isPasswordRecovery ? "Set your password" : "Set or update your password";
     byId("signedInStatus").textContent = signedIn
-        ? `Signed in as ${user.email || "invited user"}. You can submit recipes for review.`
+        ? `Signed in as ${user.email || "invited user"}. You can submit a recipe.`
         : "You are browsing as a guest. Sign in with an invited account to submit a recipe.";
     if (signedIn) loadMySubmissions();
 }
@@ -176,22 +181,19 @@ function renderContributorCounts() {
     recipes.forEach(recipe => {
         const author = typeof recipe.author === "string" ? recipe.author.trim() : "";
         const label = author || "Unknown contributor";
-        // Group by author text (case-insensitive), showing the author's original casing.
         const key = label.toLocaleLowerCase();
         const existing = counts.get(key) || { label, count: 0 };
         existing.count += 1;
         counts.set(key, existing);
     });
-    [...counts.values()]
-        .sort((a, b) => a.label.localeCompare(b.label))
-        .forEach(contributor => {
-            const row = document.createElement("div");
-            row.className = "contributor-item";
-            const label = document.createElement("strong");
-            label.textContent = contributor.label;
-            row.append(label, document.createTextNode(` — ${contributor.count} ${contributor.count === 1 ? "recipe" : "recipes"}`));
-            container.appendChild(row);
-        });
+    [...counts.values()].sort((a, b) => a.label.localeCompare(b.label)).forEach(contributor => {
+        const row = document.createElement("div");
+        row.className = "contributor-item";
+        const label = document.createElement("strong");
+        label.textContent = contributor.label;
+        row.append(label, document.createTextNode(` — ${contributor.count} ${contributor.count === 1 ? "recipe" : "recipes"}`));
+        container.appendChild(row);
+    });
 }
 
 function updateDisplay() {
@@ -266,7 +268,6 @@ function render(recipeList) {
             notes.append(notesLabel, document.createElement("br"), document.createTextNode(recipe.notes || ""));
             recipeContent.appendChild(notes);
 
-            // Support both legacy recipe records (photo) and submitted records (photo_url).
             const photoValue = recipe.photo || recipe.photo_url;
             if (photoValue) {
                 try {
@@ -340,15 +341,27 @@ byId("resetPasswordButton").addEventListener("click", async () => {
 byId("setPasswordForm").addEventListener("submit", async event => {
     event.preventDefault();
     const password = byId("newPassword").value;
+    const confirmation = byId("confirmPassword").value;
     if (password.length < 8) {
         setMessage(byId("authMessage"), "Use a password with at least 8 characters.", "error");
         return;
     }
+    if (password !== confirmation) {
+        setMessage(byId("authMessage"), "The passwords do not match.", "error");
+        byId("confirmPassword").focus();
+        return;
+    }
+    const button = byId("savePasswordButton");
+    button.disabled = true;
     const { error } = await supabaseClient.auth.updateUser({ password });
+    button.disabled = false;
     if (error) setMessage(byId("authMessage"), error.message, "error");
     else {
         byId("newPassword").value = "";
-        setMessage(byId("authMessage"), "Password saved.", "success");
+        byId("confirmPassword").value = "";
+        isPasswordRecovery = false;
+        byId("setPasswordHeading").textContent = "Set or update your password";
+        setMessage(byId("authMessage"), "Password saved successfully. You can now sign in with it.", "success");
     }
 });
 
@@ -410,12 +423,14 @@ byId("recipeForm").addEventListener("submit", async event => {
 
 byId("search").addEventListener("input", updateDisplay);
 byId("sort").addEventListener("change", updateDisplay);
-supabaseClient.auth.onAuthStateChange((_event, session) => setAuthUI(session?.user || null));
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    setAuthUI(session?.user || null, event === "PASSWORD_RECOVERY");
+});
 
 async function initializeAuth() {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) setMessage(byId("authMessage"), error.message, "error");
-    setAuthUI(data?.session?.user || null);
+    setAuthUI(data?.session?.user || null, false);
 }
 initializeAuth();
 loadRecipes();
