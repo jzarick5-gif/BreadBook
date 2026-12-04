@@ -315,6 +315,11 @@ function render(recipeList) {
             const recipeContent = document.createElement("div");
             recipeContent.className = "recipe-content";
             appendTextElement(recipeContent, "div", `Proofing Time: ${recipe.proofing_time_hours ?? "N/A"} hours`, "stat");
+            recipeContent.className = "recipe-content";
+appendTextElement(recipeContent, "div", `Proofing Time: ${recipe.proofing_time_hours ?? "N/A"} hours`, "stat");
+appendTextElement(recipeContent, "div", `Flour: ${recipe.flour_g ?? "N/A"} g`, "stat");
+appendTextElement(recipeContent, "div", `Water: ${recipe.water_g ?? "N/A"} g`, "stat");
+const hydrationLine = document.createElement("div");
             const hydrationLine = document.createElement("div");
             hydrationLine.className = "stat";
             const hydrationLabel = document.createElement("strong");
