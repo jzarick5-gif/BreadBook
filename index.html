@@ -169,6 +169,42 @@ function appendTextElement(parent, tag, text, className = "") {
     return element;
 }
 
+function appendNotes(parent, notesText) {
+    const text = notesText || "";
+    const urlPattern = /https?:\/\/[^\s]+/gi;
+    let lastIndex = 0;
+
+    for (const match of text.matchAll(urlPattern)) {
+        const rawUrl = match[0];
+        const start = match.index;
+        parent.append(document.createTextNode(text.slice(lastIndex, start)));
+
+        const trailing = rawUrl.match(/[.,!?;:)]+$/)?.[0] || "";
+        const url = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
+
+        try {
+            const parsedUrl = new URL(url);
+            if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+                const link = document.createElement("a");
+                link.href = parsedUrl.href;
+                link.textContent = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                parent.appendChild(link);
+            } else {
+                parent.append(document.createTextNode(rawUrl));
+            }
+        } catch (_) {
+            parent.append(document.createTextNode(rawUrl));
+        }
+
+        parent.append(document.createTextNode(trailing));
+        lastIndex = start + rawUrl.length;
+    }
+
+    parent.append(document.createTextNode(text.slice(lastIndex)));
+}
+
 function renderContributorCounts() {
     const container = byId("contributorCounts");
     container.replaceChildren();
@@ -264,7 +300,8 @@ function render(recipeList) {
             const notes = document.createElement("p");
             const notesLabel = document.createElement("strong");
             notesLabel.textContent = "Notes";
-            notes.append(notesLabel, document.createElement("br"), document.createTextNode(recipe.notes || ""));
+            notes.append(notesLabel, document.createElement("br"));
+            appendNotes(notes, recipe.notes || "");
             recipeContent.appendChild(notes);
 
             const photoValue = recipe.photo || recipe.photo_url;
@@ -316,7 +353,7 @@ async function loadMySubmissions() {
 }
 
 byId("loginForm").addEventListener("submit", async event => {
-    event.preventDefault();
+    event.preventEvent();
     const button = byId("loginButton");
     button.disabled = true;
     setMessage(byId("authMessage"), "Signing in...");
