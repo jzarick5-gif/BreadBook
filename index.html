@@ -3,431 +3,439 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>John's BreadBook</title>
-
 <style>
-
-body{
-    font-family:Arial,sans-serif;
-    background:#f7f4ef;
-    max-width:800px;
-    margin:auto;
-    padding:15px;
-}
-
-h1{
-    color:#7a4f28;
-}
-    .subtitle{
-    margin-top:-10px;
-    margin-bottom:20px;
-    color:#7a4f28;
-    font-style:italic;
-    opacity:0.8;
-}
-
-.controls{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    margin-bottom:20px;
-}
-
-input,
-select{
-   width:100%;
-    padding:12px;
-    margin-top:10px;
-    box-sizing:border-box;
-    font-size:16px;
-    border-radius:8px;
-    border:1px solid #ccc;
-}
-
-.category{
-    background:white;
-    padding:15px;
-    border-radius:10px;
-    margin-bottom:20px;
-    box-shadow:0 2px 5px rgba(0,0,0,.1);
-}
-
-.recipe{
-    background:#f3f3f3;
-    padding:12px;
-    border-radius:8px;
-    margin-top:10px;
-    overflow-wrap:break-word;
-}
-
-.recipe img{
-    width:100%;
-    max-height:250px;
-    object-fit:cover;
-    border-radius:8px;
-    margin-top:10px;
-}
-
-
-.stat{
-    margin:5px 0;
-}
-    
-.dashboard{
-    background:white;
-    padding:12px;
-    border-radius:10px;
-    margin-bottom:15px;
-    box-shadow:0 2px 5px rgba(0,0,0,.1);
-}
-
-@media (max-width: 768px) {
-
-    body{
-        padding:10px;
-    }
-
-    h1{
-        font-size:1.8rem;
-    }
-
-    .category{
-        padding:12px;
-    }
-
-    .recipe{
-        padding:10px;
-    }
-
-    .recipe img{
-        max-height:250px;
-    }
-
-    .ingredients{
-        font-size:0.95rem;
-    }
-
-}
-h2{
-    margin-top:0;
-    color:#7a4f28;
-}
-
-h3{
-    margin-top:0;
-}
-.ingredients{
-    white-space:pre-wrap;
-    background:white;
-    padding:8px 10px;
-    border-radius:8px;
-    margin-top:10px;
-    line-height:1.4;
-}
-    .recipe h3{
-    color:#7a4f28;
-    margin-bottom:8px;
-}
-
-.recipe p{
-    line-height:1.4;
-    margin-top:10px;
-}
-
-strong{
-    color:#5f3d1f;
-}
-    .recipe summary{
-    cursor:pointer;
-    font-size:1.1rem;
-    color:#7a4f28;
-    font-weight:bold;
-    list-style:none;
-}
-
-.recipe summary::-webkit-details-marker{
-    display:none;
-}
-
-.recipe summary::before{
-    content:"▶ ";
-}
-
-.recipe[open] summary::before{
-    content:"▼ ";
-}
-
-.recipe summary{
-    padding:5px 0;
-}
-    .recipe{
-    background:#f3f3f3;
-    border-radius:8px;
-    margin-top:10px;
-    overflow:hidden;
-}
-
-.recipe summary{
-    cursor:pointer;
-    padding:12px;
-    list-style:none;
-    user-select:none;
-}
-
-.recipe summary::-webkit-details-marker{
-    display:none;
-}
-
-.recipe summary::before{
-    content:"▶ ";
-    transition:0.2s;
-}
-
-.recipe[open] summary::before{
-    content:"▼ ";
-}
-
-.recipe-content{
-    max-height:0;
-    overflow:hidden;
-    transition:max-height 0.35s ease;
-    padding:0 12px;
-}
-
-.recipe[open] .recipe-content{
-    max-height:2000px;
-    padding:0 12px 12px 12px
-}
+body{font-family:Arial,sans-serif;background:#f7f4ef;max-width:800px;margin:auto;padding:15px}
+h1{color:#7a4f28}
+.subtitle{margin-top:-10px;margin-bottom:20px;color:#7a4f28;font-style:italic;opacity:.8}
+.controls{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+input,select,textarea{width:100%;padding:12px;margin-top:10px;box-sizing:border-box;font-size:16px;border-radius:8px;border:1px solid #ccc;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+button{padding:11px 16px;border:0;border-radius:8px;background:#7a4f28;color:white;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button.secondary{background:#6b6259}
+.auth-panel,.form-panel,.category,.dashboard{background:white;padding:15px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.auth-panel{margin-top:20px}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.auth-actions,.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.form-panel[hidden],.auth-panel [hidden]{display:none!important}
+.message{min-height:1.3em;margin:10px 0 0}
+.message.error{color:#a12622}.message.success{color:#276738}
+.category{padding:15px}
+.recipe{background:#f3f3f3;border-radius:8px;margin-top:10px;overflow:hidden}
+.recipe summary{cursor:pointer;padding:12px;list-style:none;user-select:none;font-size:1.1rem;color:#7a4f28;font-weight:bold}
+.recipe summary::-webkit-details-marker{display:none}
+.recipe summary::before{content:"▶ "}.recipe[open] summary::before{content:"▼ "}
+.recipe-content{padding:0 12px 12px;overflow-wrap:break-word}
+.recipe img{width:100%;max-height:250px;object-fit:cover;border-radius:8px;margin-top:10px}
+.stat{margin:5px 0}
+.ingredients{white-space:pre-wrap;background:white;padding:8px 10px;border-radius:8px;margin-top:10px;line-height:1.4}
+.recipe p{line-height:1.4;margin-top:10px;white-space:pre-wrap}
+h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
+.submission-item,.contributor-item{background:#f3f3f3;padding:10px;border-radius:8px;margin-top:8px}
+.submission-item p{margin:5px 0}
+.contributors{margin-top:12px}
+.contributors summary{cursor:pointer;font-weight:bold;color:#7a4f28}
+@media(max-width:600px){body{padding:10px}h1{font-size:1.8rem}.auth-grid{grid-template-columns:1fr}.category,.auth-panel,.form-panel,.dashboard{padding:12px}}
 </style>
 </head>
-
 <body>
-
 <h1>🍞 John's BreadBook</h1>
-    <p class="subtitle">
-    A journal and recipe book for John's breadventures
-</p>
+<p class="subtitle">A journal and recipe book for John's breadventures</p>
+
+<section class="auth-panel" aria-labelledby="accountHeading">
+    <h2 id="accountHeading">Account</h2>
+    <p id="signedInStatus" aria-live="polite">You are browsing as a guest. Sign in with an invited account to submit a recipe.</p>
+    <form id="loginForm">
+        <div class="auth-grid">
+            <label>Email<input type="email" id="loginEmail" autocomplete="email" required></label>
+            <label>Password<input type="password" id="loginPassword" autocomplete="current-password" required></label>
+        </div>
+        <div class="auth-actions">
+            <button type="submit" id="loginButton">Sign in</button>
+            <button type="button" class="secondary" id="resetPasswordButton">Email password reset link</button>
+        </div>
+    </form>
+    <form id="setPasswordForm" hidden>
+        <h3 id="setPasswordHeading">Set or update your password</h3>
+        <label>New password<input type="password" id="newPassword" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm new password<input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required></label>
+        <div class="auth-actions"><button type="submit" id="savePasswordButton">Save password</button></div>
+    </form>
+    <button type="button" class="secondary" id="logoutButton" hidden>Sign out</button>
+    <p id="authMessage" class="message" role="status" aria-live="polite"></p>
+</section>
+
+<section id="submissionPanel" class="form-panel" hidden aria-labelledby="submissionHeading">
+    <h2 id="submissionHeading">Submit a recipe</h2>
+    <p>Submissions are private to you until reviewed. Your display name will appear with the recipe if it is approved.</p>
+    <form id="recipeForm">
+        <label>Display name (shown with your recipe)<input type="text" id="displayName" maxlength="80" autocomplete="nickname" required></label>
+        <label>Recipe name<input type="text" id="recipeName" maxlength="150" required></label>
+        <label>Category<input type="text" id="recipeCategory" maxlength="100" required></label>
+        <label>Proofing time (hours)<input type="number" id="proofingTime" min="0" step="0.1" required></label>
+        <div class="auth-grid">
+            <label>Flour (g)<input type="number" id="flourGrams" min="0" step="0.1"></label>
+            <label>Water (g)<input type="number" id="waterGrams" min="0" step="0.1"></label>
+        </div>
+        <label>Yield<input type="text" id="recipeYield" maxlength="200"></label>
+        <label>Ingredients<textarea id="recipeIngredients" maxlength="10000" required></textarea></label>
+        <label>Notes<textarea id="recipeNotes" maxlength="10000"></textarea></label>
+        <label>Photo URL (optional)<input type="url" id="photoUrl" placeholder="https://..."></label>
+        <div class="form-actions"><button type="submit" id="submitRecipeButton">Send for review</button></div>
+    </form>
+    <p id="submissionMessage" class="message" role="status" aria-live="polite"></p>
+</section>
+
+<section id="mySubmissionsPanel" class="dashboard" hidden aria-labelledby="mySubmissionsHeading">
+    <h2 id="mySubmissionsHeading">My submissions</h2>
+    <p>My recipe submissions: <strong id="mySubmissionCount">0</strong></p>
+    <div id="mySubmissionsList"></div>
+</section>
 
 <div class="dashboard">
-    🍞 <strong>Total Recipes:</strong>
-    <span id="recipeCount">0</span>
+    🍞 <strong>Total Recipes:</strong> <span id="recipeCount">0</span>
+    <details class="contributors">
+        <summary>Recipes by contributor</summary>
+        <div id="contributorCounts" aria-live="polite"><p>Loading contributor counts...</p></div>
+    </details>
 </div>
 
 <div class="controls">
-
-<input
-    type="text"
-    id="search"
-    placeholder="Search recipes..."
->
-
-<select id="sort">
-    <option value="category">Sort by Category</option>
-    <option value="low">Shortest Proof First</option>
-    <option value="high">Longest Proof First</option>
-</select>
-
+    <input type="text" id="search" placeholder="Search recipes..." aria-label="Search recipes">
+    <select id="sort" aria-label="Sort recipes">
+        <option value="category">Sort by Category</option>
+        <option value="low">Shortest Proof First</option>
+        <option value="high">Longest Proof First</option>
+    </select>
 </div>
-
 <div id="content"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 let recipes = [];
+let currentUser = null;
 
-    const supabaseClient = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
     "https://mwaugirhipufmkcpeemi.supabase.co",
     "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
 );
+const byId = id => document.getElementById(id);
+
+function setMessage(element, message, type = "") {
+    element.textContent = message;
+    element.className = `message ${type}`.trim();
+}
+
+function setAuthUI(user, passwordRecovery = false) {
+    currentUser = user;
+    const signedIn = Boolean(user);
+    byId("loginForm").hidden = signedIn;
+    byId("logoutButton").hidden = !signedIn;
+    byId("submissionPanel").hidden = !signedIn;
+    byId("mySubmissionsPanel").hidden = !signedIn;
+    byId("setPasswordForm").hidden = !signedIn;
+    byId("setPasswordHeading").textContent = passwordRecovery ? "Set your password" : "Set or update your password";
+    byId("signedInStatus").textContent = signedIn
+        ? "Signed in. You can submit a recipe."
+        : "You are browsing as a guest. Sign in with an invited account to submit a recipe.";
+    if (signedIn) loadMySubmissions();
+}
 
 async function loadRecipes() {
-    const { data, error } = await supabaseClient
-        .from("recipes")
-        .select("*");
-
+    const { data, error } = await supabaseClient.from("recipes").select("*");
     if (error) {
         console.error("Could not load recipes:", error);
-        document.getElementById("recipeCount").textContent = "ERROR";
-        document.getElementById("content").textContent =
-            `Could not load recipes: ${error.message}`;
+        byId("recipeCount").textContent = "ERROR";
+        byId("content").textContent = `Could not load recipes: ${error.message}`;
+        byId("contributorCounts").textContent = "Could not load contributor counts.";
         return;
     }
-
     recipes = data || [];
     updateDisplay();
+    renderContributorCounts();
 }
 
-function hydration(recipe){
-
-    if(!recipe.flour_g || !recipe.water_g){
-        return "N/A";
-    }
-
-    return (
-        recipe.water_g /
-        recipe.flour_g *
-        100
-    ).toFixed(1);
+function hydration(recipe) {
+    if (recipe.flour_g == null || recipe.water_g == null || Number(recipe.flour_g) === 0) return "N/A";
+    return (Number(recipe.water_g) / Number(recipe.flour_g) * 100).toFixed(1);
 }
 
-function updateDisplay(){
+function appendTextElement(parent, tag, text, className = "") {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text ?? "";
+    parent.appendChild(element);
+    return element;
+}
 
-    const searchText =
-        document
-            .getElementById("search")
-            .value
-            .toLowerCase();
-
-    const sortOption =
-        document
-            .getElementById("sort")
-            .value;
-
-    let filtered =
-        recipes.filter(recipe =>
-
-            recipe.name
-                .toLowerCase()
-                .includes(searchText)
-
-            ||
-
-            recipe.category
-                .toLowerCase()
-                .includes(searchText)
-
-        );
-
-    if(sortOption === "low"){
-
-        filtered.sort(
-            (a,b) =>
-            a.proofing_time_hours -
-            b.proofing_time_hours
-        );
+function renderContributorCounts() {
+    const container = byId("contributorCounts");
+    container.replaceChildren();
+    if (!recipes.length) {
+        appendTextElement(container, "p", "No recipes to count yet.");
+        return;
     }
+    const counts = new Map();
+    recipes.forEach(recipe => {
+        const author = typeof recipe.author === "string" ? recipe.author.trim() : "";
+        const label = author || "Unknown contributor";
+        const key = label.toLocaleLowerCase();
+        const existing = counts.get(key) || { label, count: 0 };
+        existing.count += 1;
+        counts.set(key, existing);
+    });
+    [...counts.values()].sort((a, b) => a.label.localeCompare(b.label)).forEach(contributor => {
+        const row = document.createElement("div");
+        row.className = "contributor-item";
+        const label = document.createElement("strong");
+        label.textContent = contributor.label;
+        row.append(label, document.createTextNode(` — ${contributor.count} ${contributor.count === 1 ? "recipe" : "recipes"}`));
+        container.appendChild(row);
+    });
+}
 
-    if(sortOption === "high"){
-
-        filtered.sort(
-            (a,b) =>
-            b.proofing_time_hours -
-            a.proofing_time_hours
-        );
-    }
-
+function updateDisplay() {
+    const searchText = byId("search").value.toLowerCase();
+    const sortOption = byId("sort").value;
+    const filtered = recipes.filter(recipe =>
+        (recipe.name || "").toLowerCase().includes(searchText) ||
+        (recipe.category || "").toLowerCase().includes(searchText)
+    );
+    if (sortOption === "low") filtered.sort((a, b) => Number(a.proofing_time_hours) - Number(b.proofing_time_hours));
+    if (sortOption === "high") filtered.sort((a, b) => Number(b.proofing_time_hours) - Number(a.proofing_time_hours));
     render(filtered);
 }
 
-function render(recipeList){
-
-    document.getElementById(
-        "recipeCount"
-    ).textContent =
-        recipeList.length;
-
-    const content =
-        document.getElementById(
-            "content"
-        );
-
-    content.innerHTML = "";
-
-    const categories = {};
-
+function render(recipeList) {
+    byId("recipeCount").textContent = recipes.length;
+    const content = byId("content");
+    content.replaceChildren();
+    const categories = new Map();
     recipeList.forEach(recipe => {
-
-        if(!categories[recipe.category]){
-            categories[recipe.category] = [];
-        }
-
-        categories[recipe.category].push(recipe);
+        const category = recipe.category || "Uncategorized";
+        if (!categories.has(category)) categories.set(category, []);
+        categories.get(category).push(recipe);
     });
+    for (const [category, categoryRecipes] of categories) {
+        const section = document.createElement("section");
+        section.className = "category";
+        appendTextElement(section, "h2", category);
+        categoryRecipes.forEach(recipe => {
+            const details = document.createElement("details");
+            details.className = "recipe";
+            const summary = document.createElement("summary");
+            const recipeTitle = document.createElement("strong");
+            recipeTitle.textContent = recipe.name || "Untitled recipe";
+            summary.append(recipeTitle, document.createTextNode(` • ${recipe.proofing_time_hours ?? "N/A"} hr`));
+            details.appendChild(summary);
 
-    for(const category in categories){
+            const recipeContent = document.createElement("div");
+            recipeContent.className = "recipe-content";
+            const hydrationValue = hydration(recipe);
+            const hydrationLine = document.createElement("div");
+            hydrationLine.className = "stat";
+            const hydrationLabel = document.createElement("strong");
+            hydrationLabel.textContent = "Hydration:";
+            hydrationLine.append(hydrationLabel, document.createTextNode(` ${hydrationValue}${hydrationValue === "N/A" ? "" : "%"}`));
+            recipeContent.appendChild(hydrationLine);
 
-        let section =
-            document.createElement("div");
+            const proofingLine = document.createElement("div");
+            proofingLine.className = "stat";
+            const proofingLabel = document.createElement("strong");
+            proofingLabel.textContent = "Proofing Time:";
+            proofingLine.append(proofingLabel, document.createTextNode(` ${recipe.proofing_time_hours ?? "N/A"} hours`));
+            recipeContent.appendChild(proofingLine);
 
-        section.className =
-            "category";
+            const yieldLine = document.createElement("div");
+            yieldLine.className = "stat";
+            const yieldLabel = document.createElement("strong");
+            yieldLabel.textContent = "Yield:";
+            yieldLine.append(yieldLabel, document.createTextNode(` ${recipe.yield || "N/A"}`));
+            recipeContent.appendChild(yieldLine);
+            appendTextElement(recipeContent, "div", `Flour: ${recipe.flour_g ?? "N/A"} g`, "stat");
+            appendTextElement(recipeContent, "div", `Water: ${recipe.water_g ?? "N/A"} g`, "stat");
 
-        let html =
-            `<h2>${category}</h2>`;
+            const ingredients = document.createElement("div");
+            ingredients.className = "ingredients";
+            appendTextElement(ingredients, "strong", "Ingredients");
+            ingredients.append(document.createElement("br"), document.createTextNode((recipe.ingredients || "").trim()));
+            recipeContent.appendChild(ingredients);
+            const notes = document.createElement("p");
+            const notesLabel = document.createElement("strong");
+            notesLabel.textContent = "Notes";
+            notes.append(notesLabel, document.createElement("br"), document.createTextNode(recipe.notes || ""));
+            recipeContent.appendChild(notes);
 
-       categories[category]
-    .forEach(recipe => {
-
-        html += `
-<details class="recipe">
-
-    <summary>
-        <strong>${recipe.name}</strong>
-        • ${recipe.proofing_time_hours} hr
-    </summary>
-
-    <div class="recipe-content">
-
-        <div class="stat">
-            <strong>Proofing Time:</strong>
-            ${recipe.proofing_time_hours} hours
-        </div>
-
-        <div class="stat">
-            <strong>Hydration:</strong>
-            ${hydration(recipe)}%
-        </div>
-
-        <div class="stat">
-            <strong>Yield:</strong>
-            ${recipe.yield}
-        </div>
-
-        <div class="ingredients"><strong>Ingredients</strong>
-        <br>${recipe.ingredients.trim()}</div>
-
-        <p>
-            <strong>Notes</strong><br>
-            ${recipe.notes}
-        </p>
-
-        <img
-            src="${recipe.photo}"
-            alt="${recipe.name}"
-        >
-
-    </div>
-
-</details>
-`;
-    });
-        section.innerHTML = html;
-
-        content.appendChild(
-            section
-        );
+            const photoValue = recipe.photo || recipe.photo_url;
+            if (photoValue) {
+                try {
+                    const photo = new URL(photoValue, window.location.href);
+                    if (photo.protocol === "https:" || photo.protocol === "http:") {
+                        const image = document.createElement("img");
+                        image.src = photo.href;
+                        image.alt = recipe.name || "Recipe photo";
+                        image.loading = "lazy";
+                        recipeContent.appendChild(image);
+                    }
+                } catch (_) { /* Ignore malformed photo URLs. */ }
+            }
+            details.appendChild(recipeContent);
+            section.appendChild(details);
+        });
+        content.appendChild(section);
     }
 }
 
-document
-    .getElementById("search")
-    .addEventListener(
-        "input",
-        updateDisplay
-    );
+async function loadMySubmissions() {
+    if (!currentUser) return;
+    const { data, error } = await supabaseClient.from("recipe_submissions")
+        .select("id,name,category,status,created_at")
+        .eq("submitted_by", currentUser.id)
+        .order("created_at", { ascending: false });
+    if (error) {
+        console.error("Could not load your submissions:", error);
+        setMessage(byId("submissionMessage"), `Could not load your submissions: ${error.message}`, "error");
+        return;
+    }
+    const submissions = data || [];
+    byId("mySubmissionCount").textContent = submissions.length;
+    const list = byId("mySubmissionsList");
+    list.replaceChildren();
+    if (!submissions.length) {
+        appendTextElement(list, "p", "You haven't submitted any recipes yet.");
+        return;
+    }
+    submissions.forEach(submission => {
+        const item = document.createElement("article");
+        item.className = "submission-item";
+        appendTextElement(item, "strong", submission.name);
+        appendTextElement(item, "p", `${submission.category} • Status: ${submission.status}`);
+        list.appendChild(item);
+    });
+}
 
-document
-    .getElementById("sort")
-    .addEventListener(
-        "change",
-        updateDisplay
-    );
+byId("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = byId("loginButton");
+    button.disabled = true;
+    setMessage(byId("authMessage"), "Signing in...");
+    const { error } = await supabaseClient.auth.signInWithPassword({ email: byId("loginEmail").value.trim(), password: byId("loginPassword").value });
+    button.disabled = false;
+    if (error) setMessage(byId("authMessage"), error.message, "error");
+    else setMessage(byId("authMessage"), "Signed in successfully.", "success");
+});
 
+byId("resetPasswordButton").addEventListener("click", async () => {
+    const email = byId("loginEmail").value.trim();
+    if (!email) {
+        setMessage(byId("authMessage"), "Enter your email first, then request a password reset.", "error");
+        byId("loginEmail").focus();
+        return;
+    }
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+    setMessage(byId("authMessage"), error ? error.message : "If that account exists, a password reset link has been emailed.", error ? "error" : "success");
+});
+
+byId("setPasswordForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = byId("newPassword").value;
+    const confirmation = byId("confirmPassword").value;
+    if (password.length < 8) {
+        setMessage(byId("authMessage"), "Use a password with at least 8 characters.", "error");
+        return;
+    }
+    if (password !== confirmation) {
+        setMessage(byId("authMessage"), "The passwords do not match.", "error");
+        byId("confirmPassword").focus();
+        return;
+    }
+    const button = byId("savePasswordButton");
+    button.disabled = true;
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    button.disabled = false;
+    if (error) setMessage(byId("authMessage"), error.message, "error");
+    else {
+        byId("newPassword").value = "";
+        byId("confirmPassword").value = "";
+        setMessage(byId("authMessage"), "Password saved successfully. You can now sign in with it.", "success");
+    }
+});
+
+byId("logoutButton").addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) setMessage(byId("authMessage"), error.message, "error");
+    else setMessage(byId("authMessage"), "Signed out.", "success");
+});
+
+byId("recipeForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentUser) {
+        setMessage(byId("submissionMessage"), "Sign in before submitting a recipe.", "error");
+        return;
+    }
+    const displayName = byId("displayName").value.trim();
+    if (!displayName) {
+        setMessage(byId("submissionMessage"), "Enter the display name you want shown with your recipe.", "error");
+        byId("displayName").focus();
+        return;
+    }
+    const proofingTime = Number(byId("proofingTime").value);
+    const flourValue = byId("flourGrams").value;
+    const waterValue = byId("waterGrams").value;
+    const photoValue = byId("photoUrl").value.trim();
+    if (!Number.isFinite(proofingTime) || proofingTime < 0) {
+        setMessage(byId("submissionMessage"), "Enter a valid non-negative proofing time.", "error");
+        return;
+    }
+    if (photoValue) {
+        try {
+            const url = new URL(photoValue);
+            if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Invalid protocol");
+        } catch (_) {
+            setMessage(byId("submissionMessage"), "Photo URL must be a valid http or https URL.", "error");
+            return;
+        }
+    }
+    const button = byId("submitRecipeButton");
+    button.disabled = true;
+    setMessage(byId("submissionMessage"), "Sending your recipe...");
+    const submission = {
+        submitted_by: currentUser.id,
+        author: displayName,
+        name: byId("recipeName").value.trim(),
+        category: byId("recipeCategory").value.trim(),
+        proofing_time_hours: proofingTime,
+        flour_g: flourValue === "" ? null : Number(flourValue),
+        water_g: waterValue === "" ? null : Number(waterValue),
+        yield: byId("recipeYield").value.trim() || null,
+        ingredients: byId("recipeIngredients").value.trim(),
+        notes: byId("recipeNotes").value.trim() || null,
+        photo_url: photoValue || null
+    };
+    const { error } = await supabaseClient.from("recipe_submissions").insert(submission);
+    button.disabled = false;
+    if (error) {
+        console.error("Could not submit recipe:", error);
+        setMessage(byId("submissionMessage"), `Could not submit recipe: ${error.message}`, "error");
+        return;
+    }
+    byId("recipeForm").reset();
+    setMessage(byId("submissionMessage"), "Recipe submitted for review. Thanks!", "success");
+    await loadMySubmissions();
+});
+
+byId("search").addEventListener("input", updateDisplay);
+byId("sort").addEventListener("change", updateDisplay);
+supabaseClient.auth.onAuthStateChange((event, session) => setAuthUI(session?.user || null, event === "PASSWORD_RECOVERY"));
+
+async function initializeAuth() {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) setMessage(byId("authMessage"), error.message, "error");
+    setAuthUI(data?.session?.user || null, false);
+}
+initializeAuth();
 loadRecipes();
-
 </script>
-
 </body>
 </html>
