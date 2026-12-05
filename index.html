@@ -81,7 +81,8 @@ h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
         <label>Yield<input type="text" id="recipeYield" maxlength="200"></label>
         <label>Ingredients<textarea id="recipeIngredients" maxlength="10000" required></textarea></label>
         <label>Notes<textarea id="recipeNotes" maxlength="10000"></textarea></label>
-        <label>Photo URL (optional)<input type="url" id="photoUrl" placeholder="https://..."></label>
+        <label>Upload a photo (optional, JPEG/PNG/WebP/GIF; up to 5 MB)<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+        <label>Or enter a photo URL (optional)<input type="url" id="photoUrl" placeholder="https://..."></label>
         <div class="form-actions"><button type="submit" id="submitRecipeButton">Send for review</button></div>
     </form>
     <p id="submissionMessage" class="message" role="status" aria-live="polite"></p>
@@ -121,6 +122,9 @@ const supabaseClient = window.supabase.createClient(
     "sb_publishable_FueTBFQe_ZILhTcGWcc-ZA_JkcMWk8i"
 );
 const byId = id => document.getElementById(id);
+const PHOTO_BUCKET = "recipe-photos";
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const PHOTO_EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
 
 function setMessage(element, message, type = "") {
     element.textContent = message;
@@ -353,7 +357,7 @@ async function loadMySubmissions() {
 }
 
 byId("loginForm").addEventListener("submit", async event => {
-    event.preventEvent();
+    event.preventDefault();
     const button = byId("loginButton");
     button.disabled = true;
     setMessage(byId("authMessage"), "Signing in...");
@@ -420,46 +424,81 @@ byId("recipeForm").addEventListener("submit", async event => {
     const proofingTime = Number(byId("proofingTime").value);
     const flourValue = byId("flourGrams").value;
     const waterValue = byId("waterGrams").value;
-    const photoValue = byId("photoUrl").value.trim();
+    const photoFile = byId("photoFile").files[0];
+    const photoUrl = byId("photoUrl").value.trim();
     if (!Number.isFinite(proofingTime) || proofingTime < 0) {
         setMessage(byId("submissionMessage"), "Enter a valid non-negative proofing time.", "error");
         return;
     }
-    if (photoValue) {
+    if (photoFile && photoUrl) {
+        setMessage(byId("submissionMessage"), "Choose a photo upload or a photo URL, not both.", "error");
+        return;
+    }
+    if (photoFile && !PHOTO_EXTENSIONS[photoFile.type]) {
+        setMessage(byId("submissionMessage"), "Choose a JPEG, PNG, WebP, or GIF image.", "error");
+        return;
+    }
+    if (photoFile && photoFile.size > MAX_PHOTO_SIZE) {
+        setMessage(byId("submissionMessage"), "The photo must be 5 MB or smaller.", "error");
+        return;
+    }
+    if (photoUrl) {
         try {
-            const url = new URL(photoValue);
+            const url = new URL(photoUrl);
             if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Invalid protocol");
         } catch (_) {
             setMessage(byId("submissionMessage"), "Photo URL must be a valid http or https URL.", "error");
             return;
         }
     }
+
     const button = byId("submitRecipeButton");
     button.disabled = true;
-    setMessage(byId("submissionMessage"), "Sending your recipe...");
-    const submission = {
-        submitted_by: currentUser.id,
-        author: displayName,
-        name: byId("recipeName").value.trim(),
-        category: byId("recipeCategory").value.trim(),
-        proofing_time_hours: proofingTime,
-        flour_g: flourValue === "" ? null : Number(flourValue),
-        water_g: waterValue === "" ? null : Number(waterValue),
-        yield: byId("recipeYield").value.trim() || null,
-        ingredients: byId("recipeIngredients").value.trim(),
-        notes: byId("recipeNotes").value.trim() || null,
-        photo_url: photoValue || null
-    };
-    const { error } = await supabaseClient.from("recipe_submissions").insert(submission);
-    button.disabled = false;
-    if (error) {
+    let uploadedPhotoPath = null;
+    try {
+        let savedPhotoUrl = photoUrl || null;
+        if (photoFile) {
+            setMessage(byId("submissionMessage"), "Uploading your photo...");
+            const objectName = `${currentUser.id}/${crypto.randomUUID()}.${PHOTO_EXTENSIONS[photoFile.type]}`;
+            const { error: uploadError } = await supabaseClient.storage.from(PHOTO_BUCKET).upload(objectName, photoFile, {
+                cacheControl: "3600",
+                contentType: photoFile.type,
+                upsert: false
+            });
+            if (uploadError) throw new Error(`Could not upload photo: ${uploadError.message}`);
+            uploadedPhotoPath = objectName;
+            const { data: publicUrlData } = supabaseClient.storage.from(PHOTO_BUCKET).getPublicUrl(objectName);
+            savedPhotoUrl = publicUrlData.publicUrl;
+        }
+
+        setMessage(byId("submissionMessage"), "Sending your recipe...");
+        const submission = {
+            submitted_by: currentUser.id,
+            author: displayName,
+            name: byId("recipeName").value.trim(),
+            category: byId("recipeCategory").value.trim(),
+            proofing_time_hours: proofingTime,
+            flour_g: flourValue === "" ? null : Number(flourValue),
+            water_g: waterValue === "" ? null : Number(waterValue),
+            yield: byId("recipeYield").value.trim() || null,
+            ingredients: byId("recipeIngredients").value.trim(),
+            notes: byId("recipeNotes").value.trim() || null,
+            photo_url: savedPhotoUrl
+        };
+        const { error } = await supabaseClient.from("recipe_submissions").insert(submission);
+        if (error) {
+            if (uploadedPhotoPath) await supabaseClient.storage.from(PHOTO_BUCKET).remove([uploadedPhotoPath]);
+            throw new Error(`Could not submit recipe: ${error.message}`);
+        }
+        byId("recipeForm").reset();
+        setMessage(byId("submissionMessage"), "Recipe submitted for review. Thanks!", "success");
+        await loadMySubmissions();
+    } catch (error) {
         console.error("Could not submit recipe:", error);
-        setMessage(byId("submissionMessage"), `Could not submit recipe: ${error.message}`, "error");
-        return;
+        setMessage(byId("submissionMessage"), error.message || "Could not submit recipe.", "error");
+    } finally {
+        button.disabled = false;
     }
-    byId("recipeForm").reset();
-    setMessage(byId("submissionMessage"), "Recipe submitted for review. Thanks!", "success");
-    await loadMySubmissions();
 });
 
 byId("search").addEventListener("input", updateDisplay);
