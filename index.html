@@ -1,47 +1,51 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>John's BreadBook</title>
-<style>
-body{font-family:Arial,sans-serif;background:#f7f4ef;max-width:800px;margin:auto;padding:15px}
-h1{color:#7a4f28}
-.subtitle{margin-top:-10px;margin-bottom:20px;color:#7a4f28;font-style:italic;opacity:.8}
-.controls{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
-input,select,textarea{width:100%;padding:12px;margin-top:10px;box-sizing:border-box;font-size:16px;border-radius:8px;border:1px solid #ccc;font-family:inherit}
-textarea{min-height:110px;resize:vertical}
-button{padding:11px 16px;border:0;border-radius:8px;background:#7a4f28;color:white;font-size:16px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-button.secondary{background:#6b6259}
-.auth-panel,.form-panel,.category,.dashboard{background:white;padding:15px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-.auth-panel{margin-top:20px}
-.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.auth-actions,.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.form-panel[hidden],.auth-panel [hidden]{display:none!important}
-.message{min-height:1.3em;margin:10px 0 0}
-.message.error{color:#a12622}.message.success{color:#276738}
-.category{padding:15px}
-.recipe{background:#f3f3f3;border-radius:8px;margin-top:10px;overflow:hidden}
-.recipe summary{cursor:pointer;padding:12px;list-style:none;user-select:none;font-size:1.1rem;color:#7a4f28;font-weight:bold}
-.recipe summary::-webkit-details-marker{display:none}
-.recipe summary::before{content:"▶ "}.recipe[open] summary::before{content:"▼ "}
-.recipe-content{padding:0 12px 12px;overflow-wrap:break-word}
-.recipe img{width:100%;max-height:250px;object-fit:cover;border-radius:8px;margin-top:10px}
-.stat{margin:5px 0}
-.ingredients{white-space:pre-wrap;background:white;padding:8px 10px;border-radius:8px;margin-top:10px;line-height:1.4}
-.recipe p{line-height:1.4;margin-top:10px;white-space:pre-wrap}
-h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
-.submission-item,.contributor-item{background:#f3f3f3;padding:10px;border-radius:8px;margin-top:8px}
-.submission-item p{margin:5px 0}
-.contributors{margin-top:12px}
-.contributors summary{cursor:pointer;font-weight:bold;color:#7a4f28}
-@media(max-width:600px){body{padding:10px}h1{font-size:1.8rem}.auth-grid{grid-template-columns:1fr}.category,.auth-panel,.form-panel,.dashboard{padding:12px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>John's BreadBook</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f7f4ef; max-width: 800px; margin: auto; padding: 15px; }
+        h1 { color: #7a4f28; }
+        .subtitle { margin-top: -10px; margin-bottom: 20px; color: #7a4f28; font-style: italic; opacity: .8; }
+        .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 10px; box-sizing: border-box; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; }
+        textarea { min-height: 110px; resize: vertical; }
+        button { padding: 11px 16px; border: 0; border-radius: 8px; background: #7a4f28; color: white; font-size: 16px; cursor: pointer; }
+        button:disabled { opacity: .6; cursor: wait; }
+        button.secondary { background: #6b6259; }
+        .auth-panel, .form-panel, .category, .dashboard { background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0, 0, 0, .1); }
+        .auth-panel { margin-top: 20px; }
+        .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+        .auth-actions, .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .form-panel[hidden], .auth-panel [hidden] { display: none !important; }
+        .message { min-height: 1.3em; margin: 10px 0 0; }
+        .message.error { color: #a12622; }
+        .message.success { color: #276738; }
+        .category { padding: 15px; }
+        .recipe { background: #f3f3f3; border-radius: 8px; margin-top: 10px; overflow: hidden; }
+        .recipe summary { cursor: pointer; padding: 12px; list-style: none; user-select: none; font-size: 1.1rem; color: #7a4f28; font-weight: bold; }
+        .recipe summary::-webkit-details-marker { display: none; }
+        .recipe summary::before { content: "▶ "; }
+        .recipe[open] summary::before { content: "▼ "; }
+        .recipe-content { padding: 0 12px 12px; overflow-wrap: break-word; }
+        .recipe img { width: 100%; max-height: 250px; object-fit: cover; border-radius: 8px; margin-top: 10px; }
+        .stat { margin: 5px 0; }
+        .ingredients { white-space: pre-wrap; background: white; padding: 8px 10px; border-radius: 8px; margin-top: 10px; line-height: 1.4; }
+        .recipe p { line-height: 1.4; margin-top: 10px; white-space: pre-wrap; }
+        h2 { margin-top: 0; color: #7a4f28; }
+        strong { color: #5f3d1f; }
+        .submission-item, .contributor-item { background: #f3f3f3; padding: 10px; border-radius: 8px; margin-top: 8px; }
+        .submission-item p { margin: 5px 0; }
+        .contributors { margin-top: 12px; }
+        .contributors summary { cursor: pointer; font-weight: bold; color: #7a4f28; }
+        .baked-section { margin-top: 14px; }
+        .baked-count { margin: 0 0 8px; }
+        @media (max-width: 600px) { body { padding: 10px; } h1 { font-size: 1.8rem; } .auth-grid { grid-template-columns: 1fr; } .category, .auth-panel, .form-panel, .dashboard { padding: 12px; } }
+    </style>
 </head>
 <body>
 <h1>🍞 John's BreadBook</h1>
-<p class="subtitle">A journal and recipe book for breadventures. Please add your favorite recipes with any tips for success you would like to share. Add to existing categories or make new ones. </p>
+<p class="subtitle">A journal and recipe book for breadventures. Please add your favorite recipes with any tips for success you would like to share. Add to existing categories or make new ones.</p>
 
 <section class="auth-panel" aria-labelledby="accountHeading">
     <h2 id="accountHeading">Account</h2>
@@ -125,10 +129,26 @@ const byId = id => document.getElementById(id);
 const PHOTO_BUCKET = "recipe-photos";
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 const PHOTO_EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+const BAKED_STORAGE_KEY = "breadbook-baked-recipes";
 
 function setMessage(element, message, type = "") {
     element.textContent = message;
     element.className = `message ${type}`.trim();
+}
+
+function getBakedRecipeIds() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(BAKED_STORAGE_KEY) || "[]");
+        return new Set(Array.isArray(saved) ? saved : []);
+    } catch (_) {
+        return new Set();
+    }
+}
+
+function saveBakedRecipeId(recipeId) {
+    const bakedIds = getBakedRecipeIds();
+    bakedIds.add(String(recipeId));
+    localStorage.setItem(BAKED_STORAGE_KEY, JSON.stringify([...bakedIds]));
 }
 
 function setAuthUI(user, passwordRecovery = false) {
@@ -158,6 +178,38 @@ async function loadRecipes() {
     recipes = data || [];
     updateDisplay();
     renderContributorCounts();
+}
+
+async function markRecipeBaked(recipe, button, countElement, statusElement) {
+    const recipeId = String(recipe.id);
+    const bakedIds = getBakedRecipeIds();
+    if (bakedIds.has(recipeId)) {
+        button.disabled = true;
+        statusElement.textContent = "Marked: thanks for trying this recipe!";
+        statusElement.className = "message success";
+        return;
+    }
+
+    button.disabled = true;
+    statusElement.textContent = "Adding your bake...";
+    statusElement.className = "message";
+
+    const { data, error } = await supabaseClient.rpc("mark_recipe_baked", { p_recipe_id: recipe.id });
+    if (error) {
+        console.error("Could not mark recipe as baked:", error);
+        statusElement.textContent = "Could not update the count. Please try again.";
+        statusElement.className = "message error";
+        button.disabled = false;
+        return;
+    }
+
+    const newCount = Number(data ?? (recipe.baked_count || 0) + 1);
+    recipe.baked_count = newCount;
+    countElement.textContent = `Times baked by friends: ${newCount}`;
+    saveBakedRecipeId(recipeId);
+    button.textContent = "Already baked!";
+    statusElement.textContent = "Thanks for trying this recipe!";
+    statusElement.className = "message success";
 }
 
 function hydration(recipe) {
@@ -257,6 +309,8 @@ function render(recipeList) {
         if (!categories.has(category)) categories.set(category, []);
         categories.get(category).push(recipe);
     });
+    const bakedIds = getBakedRecipeIds();
+
     for (const [category, categoryRecipes] of categories) {
         const section = document.createElement("section");
         section.className = "category";
@@ -301,6 +355,7 @@ function render(recipeList) {
             appendTextElement(ingredients, "strong", "Ingredients");
             ingredients.append(document.createElement("br"), document.createTextNode((recipe.ingredients || "").trim()));
             recipeContent.appendChild(ingredients);
+
             const notes = document.createElement("p");
             const notesLabel = document.createElement("strong");
             notesLabel.textContent = "Notes";
@@ -321,6 +376,26 @@ function render(recipeList) {
                     }
                 } catch (_) { /* Ignore malformed photo URLs. */ }
             }
+
+            const bakedSection = document.createElement("div");
+            bakedSection.className = "baked-section";
+            const countElement = appendTextElement(bakedSection, "p", `Times baked by friends: ${Number(recipe.baked_count || 0)}`, "baked-count");
+            const bakedButton = document.createElement("button");
+            bakedButton.type = "button";
+            const alreadyBaked = bakedIds.has(String(recipe.id));
+            bakedButton.textContent = alreadyBaked ? "Already baked!" : "I baked this!";
+            bakedButton.disabled = alreadyBaked;
+
+            const statusElement = document.createElement("p");
+            statusElement.className = "message";
+            statusElement.setAttribute("role", "status");
+            statusElement.setAttribute("aria-live", "polite");
+            if (alreadyBaked) statusElement.textContent = "Marked: thanks for trying this recipe!";
+
+            bakedButton.addEventListener("click", () => markRecipeBaked(recipe, bakedButton, countElement, statusElement));
+            bakedSection.append(bakedButton, statusElement);
+            recipeContent.appendChild(bakedSection);
+
             details.appendChild(recipeContent);
             section.appendChild(details);
         });
@@ -379,28 +454,7 @@ byId("resetPasswordButton").addEventListener("click", async () => {
 });
 
 byId("setPasswordForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    const password = byId("newPassword").value;
-    const confirmation = byId("confirmPassword").value;
-    if (password.length < 8) {
-        setMessage(byId("authMessage"), "Use a password with at least 8 characters.", "error");
-        return;
-    }
-    if (password !== confirmation) {
-        setMessage(byId("authMessage"), "The passwords do not match.", "error");
-        byId("confirmPassword").focus();
-        return;
-    }
-    const button = byId("savePasswordButton");
-    button.disabled = true;
-    const { error } = await supabaseClient.auth.updateUser({ password });
-    button.disabled = false;
-    if (error) setMessage(byId("authMessage"), error.message, "error");
-    else {
-        byId("newPassword").value = "";
-        byId("confirmPassword").value = "";
-        setMessage(byId("authMessage"), "Password saved successfully. You can now sign in with it.", "success");
-    }
+    event.prevent: true;
 });
 
 byId("logoutButton").addEventListener("click", async () => {
