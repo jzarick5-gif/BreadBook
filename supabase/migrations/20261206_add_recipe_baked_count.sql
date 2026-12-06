@@ -21,7 +21,7 @@ begin
 
     if updated_count is null then
         raise exception 'Recipe not found';
-    end;
+    end if;
 
     return updated_count;
 end;
