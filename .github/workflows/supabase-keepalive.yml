@@ -24,8 +24,21 @@ jobs:
             exit 1
           fi
 
-          curl --fail --silent --show-error --retry 2 \
+          response_file=$(mktemp)
+          trap 'rm -f "$response_file"' EXIT
+
+          if ! http_status=$(curl --silent --show-error --retry 2 \
             --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
             --header "Accept: application/json" \
-            "${SUPABASE_URL%/}/rest/v1/recipes?select=category&limit=1" \
-            --output /dev/null
+            --output "$response_file" \
+            --write-out '%{http_code}' \
+            "${SUPABASE_URL%/}/rest/v1/recipes?select=category&limit=1"); then
+            echo "::error::Could not complete the request to Supabase. See the curl error above."
+            exit 1
+          fi
+
+          if [[ "$http_status" -lt 200 || "$http_status" -ge 300 ]]; then
+            echo "::error::Supabase request failed with HTTP ${http_status}. Response body follows."
+            sed 's/^/Supabase response: /' "$response_file"
+            exit 1
+          fi
