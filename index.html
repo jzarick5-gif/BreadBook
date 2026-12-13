@@ -27,7 +27,14 @@ button.secondary{background:#6b6259}
 .recipe summary::-webkit-details-marker{display:none}
 .recipe summary::before{content:"▶ "}.recipe[open] summary::before{content:"▼ "}
 .recipe-content{padding:0 12px 12px;overflow-wrap:break-word}
-.recipe img{width:100%;max-height:250px;object-fit:cover;border-radius:8px;margin-top:10px}
+.recipe-photo-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.recipe-photo{margin:0;min-width:0}
+.recipe-photo img{width:100%;height:220px;object-fit:cover;border-radius:8px}
+.recipe-photo figcaption{font-size:.9rem;color:#5f3d1f;margin-top:4px}
+.recipe-photo-form{margin-top:14px;padding-top:12px;border-top:1px solid #ddd}
+.recipe-photo-form label{display:block;margin-top:8px}
+.recipe-photo-form input{margin-top:6px}
+.recipe-photo-form button{margin-top:8px}
 .stat{margin:5px 0}
 .ingredients{white-space:pre-wrap;background:white;padding:8px 10px;border-radius:8px;margin-top:10px;line-height:1.4}
 .recipe p{line-height:1.4;margin-top:10px;white-space:pre-wrap}
@@ -68,7 +75,7 @@ h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
 
 <section id="submissionPanel" class="form-panel" hidden aria-labelledby="submissionHeading">
     <h2 id="submissionHeading">Submit a recipe</h2>
-    <p>Submissions are private to you until reviewed. Your display name will appear with the recipe if it is approved.</p>
+    <p>Submissions are private to you until reviewed. Your display name will appear with the recipe if it is approved. You can also add photos to existing recipes.</p>
     <form id="recipeForm">
         <label>Display name (shown with your recipe)<input type="text" id="displayName" maxlength="80" autocomplete="nickname" required></label>
         <label>Recipe name<input type="text" id="recipeName" maxlength="150" required></label>
@@ -110,11 +117,14 @@ h2{margin-top:0;color:#7a4f28}strong{color:#5f3d1f}
         <option value="high">Longest Proof First</option>
     </select>
 </div>
+<p id="photoLoadMessage" class="message" role="status" aria-live="polite"></p>
 <div id="content"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let recipes = [];
+let recipePhotos = new Map();
+let recipePhotoTableAvailable = false;
 let currentUser = null;
 
 const supabaseClient = window.supabase.createClient(
@@ -141,9 +151,10 @@ function setAuthUI(user, passwordRecovery = false) {
     byId("setPasswordForm").hidden = !signedIn;
     byId("setPasswordHeading").textContent = passwordRecovery ? "Set your password" : "Set or update your password";
     byId("signedInStatus").textContent = signedIn
-        ? "Signed in. You can submit a recipe."
+        ? "Signed in. You can submit recipes and add photos to existing ones."
         : "You are browsing as a guest. Sign in with an invited account to submit a recipe.";
     if (signedIn) loadMySubmissions();
+    updateDisplay();
 }
 
 async function loadRecipes() {
@@ -156,8 +167,30 @@ async function loadRecipes() {
         return;
     }
     recipes = data || [];
+    await loadRecipePhotos();
     updateDisplay();
     renderContributorCounts();
+}
+
+async function loadRecipePhotos() {
+    const { data, error } = await supabaseClient.from("recipe_photos")
+        .select("id,recipe_id,photo_url,contributor_name,created_at")
+        .order("created_at", { ascending: true });
+    if (error) {
+        console.error("Could not load additional recipe photos:", error);
+        setMessage(byId("photoLoadMessage"), `Could not load additional recipe photos: ${error.message}. Apply the recipe photos migration to enable this feature.`, "error");
+        return false;
+    }
+
+    recipePhotos = new Map();
+    (data || []).forEach(photo => {
+        const recipeId = String(photo.recipe_id);
+        if (!recipePhotos.has(recipeId)) recipePhotos.set(recipeId, []);
+        recipePhotos.get(recipeId).push(photo);
+    });
+    recipePhotoTableAvailable = true;
+    setMessage(byId("photoLoadMessage"), "");
+    return true;
 }
 
 function hydration(recipe) {
@@ -264,6 +297,7 @@ function render(recipeList) {
         categoryRecipes.forEach(recipe => {
             const details = document.createElement("details");
             details.className = "recipe";
+            details.dataset.recipeId = recipe.id;
             const summary = document.createElement("summary");
             const recipeTitle = document.createElement("strong");
             recipeTitle.textContent = recipe.name || "Untitled recipe";
@@ -308,18 +342,44 @@ function render(recipeList) {
             appendNotes(notes, recipe.notes || "");
             recipeContent.appendChild(notes);
 
-            const photoValue = recipe.photo || recipe.photo_url;
-            if (photoValue) {
-                try {
-                    const photo = new URL(photoValue, window.location.href);
-                    if (photo.protocol === "https:" || photo.protocol === "http:") {
+            const photos = [];
+            const existingPhotoUrl = recipe.photo || recipe.photo_url;
+            if (existingPhotoUrl) photos.push({ photo_url: existingPhotoUrl, contributor_name: "" });
+            photos.push(...(recipePhotos.get(String(recipe.id)) || []));
+            if (photos.length) {
+                const gallery = document.createElement("div");
+                gallery.className = "recipe-photo-gallery";
+                photos.forEach(photoRecord => {
+                    try {
+                        const photo = new URL(photoRecord.photo_url, window.location.href);
+                        if (photo.protocol !== "https:" && photo.protocol !== "http:") return;
+                        const figure = document.createElement("figure");
+                        figure.className = "recipe-photo";
                         const image = document.createElement("img");
                         image.src = photo.href;
                         image.alt = recipe.name || "Recipe photo";
                         image.loading = "lazy";
-                        recipeContent.appendChild(image);
-                    }
-                } catch (_) { /* Ignore malformed photo URLs. */ }
+                        figure.appendChild(image);
+                        if (photoRecord.contributor_name) {
+                            appendTextElement(figure, "figcaption", `Photo by ${photoRecord.contributor_name}`);
+                        }
+                        gallery.appendChild(figure);
+                    } catch (_) { /* Ignore malformed photo URLs. */ }
+                });
+                if (gallery.childElementCount) recipeContent.appendChild(gallery);
+            }
+
+            if (currentUser && recipePhotoTableAvailable && recipe.id != null) {
+                const photoForm = document.createElement("form");
+                photoForm.className = "recipe-photo-form";
+                photoForm.dataset.recipeId = recipe.id;
+                photoForm.innerHTML = `
+                    <strong>Add your bake to this recipe</strong>
+                    <label>Your name<input type="text" name="contributorName" maxlength="80" required></label>
+                    <label>Photos (JPEG/PNG/WebP/GIF; up to 5 MB each)<input type="file" name="photoFiles" accept="image/jpeg,image/png,image/webp,image/gif" multiple required></label>
+                    <button type="submit">Add photos</button>
+                    <p class="message" role="status" aria-live="polite"></p>`;
+                recipeContent.appendChild(photoForm);
             }
             details.appendChild(recipeContent);
             section.appendChild(details);
@@ -327,6 +387,84 @@ function render(recipeList) {
         content.appendChild(section);
     }
 }
+
+byId("content").addEventListener("submit", async event => {
+    const form = event.target.closest(".recipe-photo-form");
+    if (!form) return;
+    event.preventDefault();
+    const status = form.querySelector(".message");
+    const button = form.querySelector("button");
+    const name = form.elements.contributorName.value.trim();
+    const files = Array.from(form.elements.photoFiles.files);
+    if (!currentUser) {
+        setMessage(status, "Sign in before adding photos.", "error");
+        return;
+    }
+    if (!name) {
+        setMessage(status, "Enter the name to show with your photos.", "error");
+        form.elements.contributorName.focus();
+        return;
+    }
+    if (!files.length) {
+        setMessage(status, "Choose at least one photo.", "error");
+        return;
+    }
+    const invalidFile = files.find(file => !PHOTO_EXTENSIONS[file.type] || file.size > MAX_PHOTO_SIZE);
+    if (invalidFile) {
+        setMessage(status, !PHOTO_EXTENSIONS[invalidFile.type]
+            ? "Choose JPEG, PNG, WebP, or GIF photos."
+            : "Each photo must be 5 MB or smaller.", "error");
+        return;
+    }
+
+    button.disabled = true;
+    const uploadedPaths = [];
+    try {
+        setMessage(status, "Uploading your photos...");
+        const photoRecords = [];
+        for (const file of files) {
+            const objectName = `${currentUser.id}/${crypto.randomUUID()}.${PHOTO_EXTENSIONS[file.type]}`;
+            const { error: uploadError } = await supabaseClient.storage.from(PHOTO_BUCKET).upload(objectName, file, {
+                cacheControl: "3600",
+                contentType: file.type,
+                upsert: false
+            });
+            if (uploadError) throw new Error(`Could not upload photo: ${uploadError.message}`);
+            uploadedPaths.push(objectName);
+            const { data: publicUrlData } = supabaseClient.storage.from(PHOTO_BUCKET).getPublicUrl(objectName);
+            photoRecords.push({
+                recipe_id: Number(form.dataset.recipeId),
+                photo_url: publicUrlData.publicUrl,
+                contributor_name: name,
+                uploaded_by: currentUser.id
+            });
+        }
+
+        const { error } = await supabaseClient.from("recipe_photos").insert(photoRecords);
+        if (error) throw new Error(`Could not save your photos: ${error.message}`);
+
+        const recipeId = String(form.dataset.recipeId);
+        recipePhotos.set(recipeId, [...(recipePhotos.get(recipeId) || []), ...photoRecords]);
+        updateDisplay();
+        const updatedRecipe = Array.from(byId("content").querySelectorAll("details.recipe"))
+            .find(details => details.dataset.recipeId === recipeId);
+        if (updatedRecipe) updatedRecipe.open = true;
+        setMessage(byId("photoLoadMessage"), "Your photos were added.", "success");
+    } catch (error) {
+        console.error("Could not add recipe photos:", error);
+        let message = error.message || "Could not add your photos.";
+        if (uploadedPaths.length) {
+            const { error: cleanupError } = await supabaseClient.storage.from(PHOTO_BUCKET).remove(uploadedPaths);
+            if (cleanupError) {
+                console.error("Could not remove uploaded photos after a failed save:", cleanupError);
+                message += ` Uploaded files could not be cleaned up: ${cleanupError.message}`;
+            }
+        }
+        setMessage(status, message, "error");
+    } finally {
+        button.disabled = false;
+    }
+});
 
 async function loadMySubmissions() {
     if (!currentUser) return;
